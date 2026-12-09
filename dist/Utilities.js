@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.debounce = void 0;
 exports.guid = guid;
@@ -57,44 +48,40 @@ function s4() {
 function guid() {
     return `${s4()}-${s4()}-${s4()}-${Date.now().toString(16)}`;
 }
-function loadParentRelation(spinalNodePointer, context) {
-    return __awaiter(this, void 0, void 0, function* () {
-        try {
-            const relation = yield spinalNodePointer.load();
-            if (relation && context && relation.belongsToContext(context) === false) {
-                return undefined;
-            }
-            try {
-                const parent = yield relation.getParent();
-                if (context && parent.belongsToContext(context) === false)
-                    return undefined;
-                return parent;
-            }
-            catch (e) {
-                relation.removeFromGraph();
-                return undefined;
-            }
-        }
-        catch (e) {
+async function loadParentRelation(spinalNodePointer, context) {
+    try {
+        const relation = await spinalNodePointer.load();
+        if (relation && context && relation.belongsToContext(context) === false) {
             return undefined;
         }
-    });
-}
-function consumeBatch(promises_1) {
-    return __awaiter(this, arguments, void 0, function* (promises, batchSize = 10) {
-        let index = 0;
-        const result = [];
-        while (index < promises.length) {
-            let endIndex = index + batchSize;
-            if (promises.length <= endIndex)
-                endIndex = promises.length;
-            const slice = promises.slice(index, endIndex);
-            const resProm = yield Promise.all(slice.map((e) => e()));
-            result.push(...resProm);
-            index = endIndex;
+        try {
+            const parent = await relation.getParent();
+            if (context && parent.belongsToContext(context) === false)
+                return undefined;
+            return parent;
         }
-        return result;
-    });
+        catch (e) {
+            relation.removeFromGraph();
+            return undefined;
+        }
+    }
+    catch (e) {
+        return undefined;
+    }
+}
+async function consumeBatch(promises, batchSize = 10) {
+    let index = 0;
+    const result = [];
+    while (index < promises.length) {
+        let endIndex = index + batchSize;
+        if (promises.length <= endIndex)
+            endIndex = promises.length;
+        const slice = promises.slice(index, endIndex);
+        const resProm = await Promise.all(slice.map((e) => e()));
+        result.push(...resProm);
+        index = endIndex;
+    }
+    return result;
 }
 function validateGetChildrenOptions(options) {
     var _a, _b, _c;

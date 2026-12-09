@@ -22,22 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __asyncValues = (this && this.__asyncValues) || function (o) {
-    if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
-    var m = o[Symbol.asyncIterator], i;
-    return m ? m.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function () { return this; }, i);
-    function verb(n) { i[n] = o[n] && function (v) { return new Promise(function (resolve, reject) { v = o[n](v), settle(resolve, reject, v.done, v.value); }); }; }
-    function settle(resolve, reject, d, v) { Promise.resolve(v).then(function(v) { resolve({ value: v, done: d }); }, reject); }
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BaseSpinalRelation = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -160,74 +144,53 @@ class BaseSpinalRelation extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If nodes is not an array or omitted
      * @throws {Error} If one of the nodes is not a child
      */
-    removeChildren() {
-        return __awaiter(this, arguments, void 0, function* (nodesToDelete = []) {
-            let nodes = nodesToDelete;
-            const promises = [];
-            if (!Array.isArray(nodes)) {
-                throw new TypeError('node must be an array');
-            }
-            if (nodes.length === 0) {
-                nodes = yield this.getChildren(0, false);
-            }
-            for (const node of nodes) {
-                promises.push(this.removeChild(node));
-            }
-            const res = yield Promise.allSettled(promises);
-            const rejected = res.filter((r) => r.status === 'rejected');
-            if (rejected.length > 0) {
-                throw Error('Could not remove all nodes');
-            }
-        });
+    async removeChildren(nodesToDelete = []) {
+        let nodes = nodesToDelete;
+        const promises = [];
+        if (!Array.isArray(nodes)) {
+            throw new TypeError('node must be an array');
+        }
+        if (nodes.length === 0) {
+            nodes = await this.getChildren(0, false);
+        }
+        for (const node of nodes) {
+            promises.push(this.removeChild(node));
+        }
+        const res = await Promise.allSettled(promises);
+        const rejected = res.filter((r) => r.status === 'rejected');
+        if (rejected.length > 0) {
+            throw Error('Could not remove all nodes');
+        }
     }
     /**
      * Return all the children of the relation.
      * @return {*}  {Promise<SpinalNode<any>[]>} The children of the relation
      */
-    getChildren(offset_1, reverse_1, context_1) {
-        return __awaiter(this, arguments, void 0, function* (offset, reverse, context, counter = 0) {
-            var _a, e_1, _b, _c;
-            const results = [];
-            const gen = this.getChildrenGen(offset, reverse, context, counter);
-            try {
-                for (var _d = true, gen_1 = __asyncValues(gen), gen_1_1; gen_1_1 = yield gen_1.next(), _a = gen_1_1.done, !_a; _d = true) {
-                    _c = gen_1_1.value;
-                    _d = false;
-                    let node = _c;
-                    results.push(node);
-                }
-            }
-            catch (e_1_1) { e_1 = { error: e_1_1 }; }
-            finally {
-                try {
-                    if (!_d && !_a && (_b = gen_1.return)) yield _b.call(gen_1);
-                }
-                finally { if (e_1) throw e_1.error; }
-            }
-            return results;
-        });
+    async getChildren(offset, reverse, context, counter = 0) {
+        const results = [];
+        const gen = this.getChildrenGen(offset, reverse, context, counter);
+        for await (let node of gen) {
+            results.push(node);
+        }
+        return results;
     }
     /**
      * Removes the relation from the graph.
      * @returns {Promise<void>} An empty promise
      */
-    removeFromGraph() {
-        return __awaiter(this, void 0, void 0, function* () {
-            yield Promise.all([this._removeFromParent(), this.removeChildren()]);
-        });
+    async removeFromGraph() {
+        await Promise.all([this._removeFromParent(), this.removeChildren()]);
     }
     /**
      * Removes the relation from the parent.
      * @returns {Promise<void>} An empty promise
      * @private
      */
-    _removeFromParent() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const parent = yield this.getParent();
-            const relationMap = parent._getChildrenType(this.getType());
-            relationMap === null || relationMap === void 0 ? void 0 : relationMap.delete(this.getName().get());
-            this.parent.unset();
-        });
+    async _removeFromParent() {
+        const parent = await this.getParent();
+        const relationMap = parent._getChildrenType(this.getType());
+        relationMap === null || relationMap === void 0 ? void 0 : relationMap.delete(this.getName().get());
+        this.parent.unset();
     }
 }
 exports.BaseSpinalRelation = BaseSpinalRelation;
