@@ -81,7 +81,7 @@ describe('SpinalMap', () => {
         new SpinalMap(init);
       }, TypeError);
 
-      init = [[1]];
+      init = [[true]];
 
       assert.throws(() => {
         new SpinalMap(init);
@@ -115,11 +115,11 @@ describe('SpinalMap', () => {
       }, TypeError);
     });
 
-    it('should throw an error if the key is not a string', () => {
+    it('should throw an error if the key is not a string or a number', () => {
       const map: any = new SpinalMap();
 
       assert.throws(() => {
-        map.setElement(1);
+        map.setElement(true);
       }, TypeError);
     });
   });
@@ -141,11 +141,11 @@ describe('SpinalMap', () => {
       assert(!map.has('hello'));
     });
 
-    it('should throw an error if the key is not a string', () => {
+    it('should throw an error if the key is not a string or a number', () => {
       const map: any = new SpinalMap();
 
       assert.throws(() => {
-        map.has(1);
+        map.has(true);
       }, TypeError);
     });
   });
@@ -224,11 +224,11 @@ describe('SpinalMap', () => {
       }, TypeError);
     });
 
-    it('should throw an error if the key is not a string', () => {
+    it('should throw an error if the key is not a string or a number', () => {
       const map: any = new SpinalMap();
 
       assert.throws(() => {
-        map.delete(1);
+        map.delete(true);
       }, TypeError);
     });
 
