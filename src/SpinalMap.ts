@@ -107,7 +107,8 @@ class SpinalMap<T extends Model = any> extends Model {
    * @returns {string[]} Array containing all the keys in the map
    */
   keys(): string[] {
-    return this._attribute_names;
+    // a copy: the connector shares and freezes the names arrays, and replaces them on add/remove
+    return this._attribute_names.slice();
   }
 
   /**
@@ -143,10 +144,8 @@ class SpinalMap<T extends Model = any> extends Model {
    * Deletes all elements.
    */
   clear(): void {
-    const keys = this.keys();
-
-    while (keys[0]) {
-      this.delete(keys[0]);
+    for (const name of this._attribute_names.slice()) {
+      this.rem_attr(name);
     }
   }
 

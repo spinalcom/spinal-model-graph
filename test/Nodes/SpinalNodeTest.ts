@@ -41,9 +41,9 @@ const DEFAULT_SPINAL_NODE_NAME = 'undefined';
 const DEFAULT_SPINAL_NODE_TYPE = 'SpinalNode';
 const CUSTOM_SPINAL_NODE_NAME = 'SpinalNodeTestName';
 const CUSTOM_SPINAL_NODE_TYPE = 'SpinalNodeTestType';
-const DEFAULT_RELATION_NAME = 'has child';
+const DEFAULT_RELATION_NAME = 'hasChild';
 const DEFAULT_ELEMENT_NAME = 'Default Name';
-const CUSTOM_RELATION_NAME1 = 'custom relation';
+const CUSTOM_RELATION_NAME1 = 'customRelation';
 const CUSTOM_RELATION_NAME2 = 'custom relation 2';
 const DEFAULT_ELEMENT = new Model();
 DEFAULT_ELEMENT.add_attr({
