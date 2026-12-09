@@ -22,34 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-var __asyncValues = (this && this.__asyncValues) || function (o) {
-    if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
-    var m = o[Symbol.asyncIterator], i;
-    return m ? m.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function () { return this; }, i);
-    function verb(n) { i[n] = o[n] && function (v) { return new Promise(function (resolve, reject) { v = o[n](v), settle(resolve, reject, v.done, v.value); }); }; }
-    function settle(resolve, reject, d, v) { Promise.resolve(v).then(function(v) { resolve({ value: v, done: d }); }, reject); }
-};
-var __await = (this && this.__await) || function (v) { return this instanceof __await ? (this.v = v, this) : new __await(v); }
-var __asyncGenerator = (this && this.__asyncGenerator) || function (thisArg, _arguments, generator) {
-    if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
-    var g = generator.apply(thisArg, _arguments || []), i, q = [];
-    return i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function () { return this; }, i;
-    function verb(n) { if (g[n]) i[n] = function (v) { return new Promise(function (a, b) { q.push([n, v, a, b]) > 1 || resume(n, v); }); }; }
-    function resume(n, v) { try { step(g[n](v)); } catch (e) { settle(q[0][3], e); } }
-    function step(r) { r.value instanceof __await ? Promise.resolve(r.value.v).then(fulfill, reject) : settle(q[0][2], r); }
-    function fulfill(value) { resume("next", value); }
-    function reject(value) { resume("throw", value); }
-    function settle(f, v) { if (f(v), q.shift(), q.length) resume(q[0][0], q[0][1]); }
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalNode = exports.DEFAULT_FIND_PREDICATE = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -332,26 +304,24 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If the relation name is not a string
      * @throws {Error} If the relation type is invalid
      */
-    addChild(child, relationName, relationType) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let relation;
-            if (!(child instanceof spinal_core_connectorjs_1.Model)) {
-                throw TypeError('Cannot add a child witch is not an instance of SpinalNode or Model.');
-            }
-            if (!this.hasRelation(relationName, relationType)) {
-                relation = this._createRelation(relationName, relationType);
-                this.setDirectModificationDate();
-            }
-            else {
-                relation = this._getRelation(relationName, relationType);
-            }
-            //change the return way
-            let res = relation.addChild(child);
+    async addChild(child, relationName, relationType) {
+        let relation;
+        if (!(child instanceof spinal_core_connectorjs_1.Model)) {
+            throw TypeError('Cannot add a child witch is not an instance of SpinalNode or Model.');
+        }
+        if (!this.hasRelation(relationName, relationType)) {
+            relation = this._createRelation(relationName, relationType);
             this.setDirectModificationDate();
-            // Send add child event via spinal-event-emitter
-            this.sendEventFunc(constants_1.ADD_CHILD_EVENT, child);
-            return res;
-        });
+        }
+        else {
+            relation = this._getRelation(relationName, relationType);
+        }
+        //change the return way
+        let res = relation.addChild(child);
+        this.setDirectModificationDate();
+        // Send add child event via spinal-event-emitter
+        this.sendEventFunc(constants_1.ADD_CHILD_EVENT, child);
+        return res;
     }
     /**
      * Adds a child and notices the context if a new relation was created.
@@ -365,34 +335,32 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If the context is not a SpinalContext
      * @throws {Error} If the relation type is invalid
      */
-    addChildInContext(child, relationName, relationType, context) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let relation;
-            let childCreate = child;
-            if (!(context instanceof SpinalContext_1.SpinalContext)) {
-                throw TypeError('context must be a SpinaContext');
-            }
-            if (!(child instanceof spinal_core_connectorjs_1.Model)) {
-                throw TypeError('Cannot add a child witch is not an instance of SpinalNode or Model.');
-            }
-            else if (!(child instanceof SpinalNode)) {
-                childCreate = new SpinalNode(undefined, undefined, child);
-            }
-            const tmpchildCreate = childCreate;
-            if (!this.hasRelation(relationName, relationType)) {
-                relation = this._createRelation(relationName, relationType);
-            }
-            else {
-                relation = this._getRelation(relationName, relationType);
-            }
-            tmpchildCreate.addContextId(context.getId().get());
-            relation.addContextId(context.getId().get());
-            yield relation.addChild(tmpchildCreate);
-            this.setDirectModificationDate();
-            // Send add child event via spinal-event-emitter
-            this.sendEventFunc(constants_1.ADD_CHILD_IN_CONTEXT_EVENT, childCreate, context);
-            return tmpchildCreate;
-        });
+    async addChildInContext(child, relationName, relationType, context) {
+        let relation;
+        let childCreate = child;
+        if (!(context instanceof SpinalContext_1.SpinalContext)) {
+            throw TypeError('context must be a SpinaContext');
+        }
+        if (!(child instanceof spinal_core_connectorjs_1.Model)) {
+            throw TypeError('Cannot add a child witch is not an instance of SpinalNode or Model.');
+        }
+        else if (!(child instanceof SpinalNode)) {
+            childCreate = new SpinalNode(undefined, undefined, child);
+        }
+        const tmpchildCreate = childCreate;
+        if (!this.hasRelation(relationName, relationType)) {
+            relation = this._createRelation(relationName, relationType);
+        }
+        else {
+            relation = this._getRelation(relationName, relationType);
+        }
+        tmpchildCreate.addContextId(context.getId().get());
+        relation.addContextId(context.getId().get());
+        await relation.addChild(tmpchildCreate);
+        this.setDirectModificationDate();
+        // Send add child event via spinal-event-emitter
+        this.sendEventFunc(constants_1.ADD_CHILD_IN_CONTEXT_EVENT, childCreate, context);
+        return tmpchildCreate;
     }
     /**
      * Removes the node from the relation children.
@@ -471,10 +439,8 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * After this operation the node can be deleted without fear.
      * @returns {Promise<void>} An empty promise
      */
-    removeFromGraph() {
-        return __awaiter(this, void 0, void 0, function* () {
-            yield Promise.all([this._removeFromParents(), this._removeFromChildren()]);
-        });
+    async removeFromGraph() {
+        await Promise.all([this._removeFromParents(), this._removeFromChildren()]);
     }
     /**
      * Returns the first child in the given relation for which the predicate is true.
@@ -489,22 +455,20 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {Error} If relation type is invalid
      * @throws {Error} If relation doesn't exist
      */
-    getChild(predicate, relationName, relationType) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof predicate !== 'function') {
-                throw TypeError('the predicate must be a function');
+    async getChild(predicate, relationName, relationType) {
+        if (typeof predicate !== 'function') {
+            throw TypeError('the predicate must be a function');
+        }
+        if (!this.hasRelation(relationName, relationType)) {
+            throw Error("The relation doesn't exist");
+        }
+        const relation = this._getRelation(relationName, relationType);
+        const children = await relation.getChildren();
+        for (const child of children) {
+            if (predicate(child)) {
+                return child;
             }
-            if (!this.hasRelation(relationName, relationType)) {
-                throw Error("The relation doesn't exist");
-            }
-            const relation = this._getRelation(relationName, relationType);
-            const children = yield relation.getChildren();
-            for (const child of children) {
-                if (predicate(child)) {
-                    return child;
-                }
-            }
-        });
+        }
     }
     /**
      * Returns the children of the node for the relation names.
@@ -514,28 +478,26 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If relationNames is neither an array, a string or omitted
      * @throws {TypeError} If an element of relationNames is not a string
      */
-    getChildren(relationNames = []) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let relNames = this._getValidRelations(relationNames);
-            const promises = [];
-            for (const [, relationMap] of this.children) {
-                for (const relName of relNames) {
-                    if (relationMap.has(relName)) {
-                        const relation = relationMap.getElement(relName);
-                        promises.push(relation.getChildren());
-                    }
+    async getChildren(relationNames = []) {
+        let relNames = this._getValidRelations(relationNames);
+        const promises = [];
+        for (const [, relationMap] of this.children) {
+            for (const relName of relNames) {
+                if (relationMap.has(relName)) {
+                    const relation = relationMap.getElement(relName);
+                    promises.push(relation.getChildren());
                 }
             }
-            const childrenLst = yield Promise.all(promises);
-            const res = [];
-            let children;
-            for (children of childrenLst) {
-                for (const child of children) {
-                    res.push(child);
-                }
+        }
+        const childrenLst = await Promise.all(promises);
+        const res = [];
+        let children;
+        for (children of childrenLst) {
+            for (const child of children) {
+                res.push(child);
             }
-            return res;
-        });
+        }
+        return res;
     }
     /**
      * Return the children of the node that are registered in the context
@@ -544,32 +506,30 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @returns {Promise<SpinalNode[]>} The children that were found
      * @throws {TypeError} If the context is not a SpinalContext
      */
-    getChildrenInContext(context, relationNames = [new RegExp('.*')]) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!(context instanceof SpinalContext_1.SpinalContext)) {
-                throw TypeError('context must be a SpinalContext');
-            }
-            if (Array.isArray(relationNames) && relationNames.length === 0) {
-                relationNames = [new RegExp('.*')];
-            }
-            const regex = (0, Utilities_1.toRegex)(relationNames);
-            const promises = [];
-            for (const [, relationMap] of this.children) {
-                for (const [name, relation] of relationMap) {
-                    if (relation.belongsToContext(context) && regex.test(name)) {
-                        promises.push(relation.getChildrenInContext(context));
-                    }
+    async getChildrenInContext(context, relationNames = [new RegExp('.*')]) {
+        if (!(context instanceof SpinalContext_1.SpinalContext)) {
+            throw TypeError('context must be a SpinalContext');
+        }
+        if (Array.isArray(relationNames) && relationNames.length === 0) {
+            relationNames = [new RegExp('.*')];
+        }
+        const regex = (0, Utilities_1.toRegex)(relationNames);
+        const promises = [];
+        for (const [, relationMap] of this.children) {
+            for (const [name, relation] of relationMap) {
+                if (relation.belongsToContext(context) && regex.test(name)) {
+                    promises.push(relation.getChildrenInContext(context));
                 }
             }
-            const childrenLst = yield Promise.all(promises);
-            const res = [];
-            for (const children of childrenLst) {
-                for (const child of children) {
-                    res.push(child);
-                }
+        }
+        const childrenLst = await Promise.all(promises);
+        const res = [];
+        for (const children of childrenLst) {
+            for (const child of children) {
+                res.push(child);
             }
-            return res;
-        });
+        }
+        return res;
     }
     /**
      * Return all parents for the relation names no matter the type of relation
@@ -579,58 +539,52 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If an element of relationNames is not a string
      * @memberof SpinalNode
      */
-    getParents(relationNames = []) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const relNames = this._getValidRelations(relationNames, true);
-            const prom = [];
-            for (const [parentRelationName, nodeRelation] of this.parents) {
-                for (const searchRelation of relNames) {
-                    if (parentRelationName === searchRelation) {
-                        for (var i = 0; i < nodeRelation.length; i++) {
-                            prom.push((0, Utilities_1.loadParentRelation)(nodeRelation[i]));
-                        }
+    async getParents(relationNames = []) {
+        const relNames = this._getValidRelations(relationNames, true);
+        const prom = [];
+        for (const [parentRelationName, nodeRelation] of this.parents) {
+            for (const searchRelation of relNames) {
+                if (parentRelationName === searchRelation) {
+                    for (var i = 0; i < nodeRelation.length; i++) {
+                        prom.push((0, Utilities_1.loadParentRelation)(nodeRelation[i]));
                     }
                 }
             }
-            const res = yield Promise.all(prom);
-            return res.filter((e) => e !== undefined);
-        });
+        }
+        const res = await Promise.all(prom);
+        return res.filter((e) => e !== undefined);
     }
-    getParentsInContext(context, relationNames = [new RegExp('.*')]) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!(context instanceof SpinalContext_1.SpinalContext)) {
-                throw TypeError('context must be a SpinalContext');
+    async getParentsInContext(context, relationNames = [new RegExp('.*')]) {
+        if (!(context instanceof SpinalContext_1.SpinalContext)) {
+            throw TypeError('context must be a SpinalContext');
+        }
+        if (Array.isArray(relationNames) && relationNames.length === 0) {
+            relationNames = [new RegExp('.*')];
+        }
+        const regex = (0, Utilities_1.toRegex)(relationNames);
+        const prom = [];
+        for (const [name, nodeRelationLst] of this.parents) {
+            if (!regex.test(name))
+                continue;
+            for (let idx = 0; idx < nodeRelationLst.length; idx++) {
+                prom.push((0, Utilities_1.loadParentRelation)(nodeRelationLst[idx], context));
             }
-            if (Array.isArray(relationNames) && relationNames.length === 0) {
-                relationNames = [new RegExp('.*')];
-            }
-            const regex = (0, Utilities_1.toRegex)(relationNames);
-            const prom = [];
-            for (const [name, nodeRelationLst] of this.parents) {
-                if (!regex.test(name))
-                    continue;
-                for (let idx = 0; idx < nodeRelationLst.length; idx++) {
-                    prom.push((0, Utilities_1.loadParentRelation)(nodeRelationLst[idx], context));
-                }
-            }
-            const res = yield Promise.all(prom);
-            return res.filter((e) => e !== undefined);
-        });
+        }
+        const res = await Promise.all(prom);
+        return res.filter((e) => e !== undefined);
     }
     /**
      * Recursively finds and return the FIRST FOUND parent nodes for which the predicate is true
      * @param {string[]} relationNames Arry of relation
      * @param {(node)=> boolean} predicate function stop search if return true
      */
-    findOneParent(relationNames = [], predicate = exports.DEFAULT_FIND_PREDICATE) {
-        return __awaiter(this, void 0, void 0, function* () {
-            return this.findParents(relationNames, (node, stopFct) => {
-                const res = predicate(node);
-                if (res)
-                    stopFct();
-                return res;
-            }).then((e) => e[0]); // can do that because it stop to fist find
-        });
+    async findOneParent(relationNames = [], predicate = exports.DEFAULT_FIND_PREDICATE) {
+        return this.findParents(relationNames, (node, stopFct) => {
+            const res = predicate(node);
+            if (res)
+                stopFct();
+            return res;
+        }).then((e) => e[0]); // can do that because it stop to fist find
     }
     /**
      * Recursively finds all the parent nodes for which the predicate is true
@@ -639,59 +593,33 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @return {*}  {Promise<SpinalNode<any>[]>}
      * @memberof SpinalNode
      */
-    findParents(relationNames = [], predicate = exports.DEFAULT_FIND_PREDICATE) {
-        var e_1, _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            let stop = false;
-            function stopFct() {
-                stop = true;
-            }
-            let found = [];
-            try {
-                for (var _b = __asyncValues(this.visitParents(relationNames)), _c; _c = yield _b.next(), !_c.done;) {
-                    const node = _c.value;
-                    if (predicate(node, stopFct))
-                        found.push(node);
-                    if (stop)
-                        break;
-                }
-            }
-            catch (e_1_1) { e_1 = { error: e_1_1 }; }
-            finally {
-                try {
-                    if (_c && !_c.done && (_a = _b.return)) yield _a.call(_b);
-                }
-                finally { if (e_1) throw e_1.error; }
-            }
-            return found;
-        });
+    async findParents(relationNames = [], predicate = exports.DEFAULT_FIND_PREDICATE) {
+        let stop = false;
+        function stopFct() {
+            stop = true;
+        }
+        let found = [];
+        for await (const node of this.visitParents(relationNames)) {
+            if (predicate(node, stopFct))
+                found.push(node);
+            if (stop)
+                break;
+        }
+        return found;
     }
-    findParentsInContext(context, predicate = exports.DEFAULT_FIND_PREDICATE) {
-        var e_2, _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            let stop = false;
-            function stopFct() {
-                stop = true;
-            }
-            let found = [];
-            try {
-                for (var _b = __asyncValues(this.visitParentsInContext(context)), _c; _c = yield _b.next(), !_c.done;) {
-                    const node = _c.value;
-                    if (predicate(node, stopFct))
-                        found.push(node);
-                    if (stop)
-                        break;
-                }
-            }
-            catch (e_2_1) { e_2 = { error: e_2_1 }; }
-            finally {
-                try {
-                    if (_c && !_c.done && (_a = _b.return)) yield _a.call(_b);
-                }
-                finally { if (e_2) throw e_2.error; }
-            }
-            return found;
-        });
+    async findParentsInContext(context, predicate = exports.DEFAULT_FIND_PREDICATE) {
+        let stop = false;
+        function stopFct() {
+            stop = true;
+        }
+        let found = [];
+        for await (const node of this.visitParentsInContext(context)) {
+            if (predicate(node, stopFct))
+                found.push(node);
+            if (stop)
+                break;
+        }
+        return found;
     }
     /**
      * Recursively finds all the children nodes for which the predicate is true.
@@ -703,40 +631,27 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If an element of relationNames is not a string
      * @throws {TypeError} If the predicate is not a function
      */
-    find(relationNames, predicate = exports.DEFAULT_FIND_PREDICATE) {
-        var e_3, _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!Array.isArray(relationNames) &&
-                relationNames !== undefined &&
-                !(typeof relationNames === 'string' || relationNames instanceof RegExp)) {
-                throw TypeError('relationNames must be an array, a string or omitted');
-            }
-            if (typeof predicate !== 'function') {
-                throw TypeError('predicate must be a function');
-            }
-            const found = [];
-            let stop = false;
-            function stopFct() {
-                stop = true;
-            }
-            try {
-                for (var _b = __asyncValues(this.visitChildren(relationNames)), _c; _c = yield _b.next(), !_c.done;) {
-                    const node = _c.value;
-                    if (predicate(node, stopFct))
-                        found.push(node);
-                    if (stop)
-                        break;
-                }
-            }
-            catch (e_3_1) { e_3 = { error: e_3_1 }; }
-            finally {
-                try {
-                    if (_c && !_c.done && (_a = _b.return)) yield _a.call(_b);
-                }
-                finally { if (e_3) throw e_3.error; }
-            }
-            return found;
-        });
+    async find(relationNames, predicate = exports.DEFAULT_FIND_PREDICATE) {
+        if (!Array.isArray(relationNames) &&
+            relationNames !== undefined &&
+            !(typeof relationNames === 'string' || relationNames instanceof RegExp)) {
+            throw TypeError('relationNames must be an array, a string or omitted');
+        }
+        if (typeof predicate !== 'function') {
+            throw TypeError('predicate must be a function');
+        }
+        const found = [];
+        let stop = false;
+        function stopFct() {
+            stop = true;
+        }
+        for await (const node of this.visitChildren(relationNames)) {
+            if (predicate(node, stopFct))
+                found.push(node);
+            if (stop)
+                break;
+        }
+        return found;
     }
     /**
      * @param {RelationSearch} relations
@@ -744,57 +659,55 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @return {*}  {Promise<SpinalNode<any>[]>}
      * @memberof SpinalNode
      */
-    findAsyncPredicate(relations, predicate) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const seen = new Set([this]);
-            let promises = [];
-            let nextGen = [this];
-            let currentGen = [];
-            const result = [];
-            let stop = false;
-            function stopFct() {
-                stop = true;
-            }
-            while (nextGen.length) {
-                currentGen = nextGen;
-                promises = [];
-                nextGen = [];
-                for (const curNode of currentGen) {
-                    promises.push(() => __awaiter(this, void 0, void 0, function* () {
-                        const arr = yield curNode.getChildren(relations);
-                        const resProm = [];
-                        for (const child of arr) {
+    async findAsyncPredicate(relations, predicate) {
+        const seen = new Set([this]);
+        let promises = [];
+        let nextGen = [this];
+        let currentGen = [];
+        const result = [];
+        let stop = false;
+        function stopFct() {
+            stop = true;
+        }
+        while (nextGen.length) {
+            currentGen = nextGen;
+            promises = [];
+            nextGen = [];
+            for (const curNode of currentGen) {
+                promises.push(async () => {
+                    const arr = await curNode.getChildren(relations);
+                    const resProm = [];
+                    for (const child of arr) {
+                        // @ts-ignore
+                        if (stop === true)
+                            break;
+                        resProm.push(async () => {
                             // @ts-ignore
                             if (stop === true)
-                                break;
-                            resProm.push(() => __awaiter(this, void 0, void 0, function* () {
-                                // @ts-ignore
-                                if (stop === true)
-                                    return;
-                                const res = yield predicate(child, stopFct);
-                                if (res)
-                                    result.push(child);
-                            }));
-                        }
-                        yield (0, Utilities_1.consumeBatch)(resProm, 30);
-                        return arr;
-                    }));
-                }
-                const childrenArrays = yield (0, Utilities_1.consumeBatch)(promises, 30);
-                // @ts-ignore
-                if (stop === true)
-                    break;
-                for (const children of childrenArrays) {
-                    for (const child of children) {
-                        if (!seen.has(child)) {
-                            nextGen.push(child);
-                            seen.add(child);
-                        }
+                                return;
+                            const res = await predicate(child, stopFct);
+                            if (res)
+                                result.push(child);
+                        });
+                    }
+                    await (0, Utilities_1.consumeBatch)(resProm, 30);
+                    return arr;
+                });
+            }
+            const childrenArrays = await (0, Utilities_1.consumeBatch)(promises, 30);
+            // @ts-ignore
+            if (stop === true)
+                break;
+            for (const children of childrenArrays) {
+                for (const child of children) {
+                    if (!seen.has(child)) {
+                        nextGen.push(child);
+                        seen.add(child);
                     }
                 }
             }
-            return result;
-        });
+        }
+        return result;
     }
     /**
      * @param {SpinalContext<any>} context
@@ -802,54 +715,52 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @return {*}  {Promise<SpinalNode<any>[]>}
      * @memberof SpinalNode
      */
-    findInContextAsyncPredicate(context, predicate) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const seen = new Set([this]);
-            let promises = [];
-            let nextGen = [this];
-            let currentGen = [];
-            const result = [];
-            let stop = false;
-            function stopFct() {
-                stop = true;
+    async findInContextAsyncPredicate(context, predicate) {
+        const seen = new Set([this]);
+        let promises = [];
+        let nextGen = [this];
+        let currentGen = [];
+        const result = [];
+        let stop = false;
+        function stopFct() {
+            stop = true;
+        }
+        while (nextGen.length) {
+            currentGen = nextGen;
+            promises = [];
+            nextGen = [];
+            for (const curNode of currentGen) {
+                promises.push(async () => {
+                    const arr = await curNode.getChildrenInContext(context);
+                    const resProm = [];
+                    for (const child of arr) {
+                        resProm.push(async () => {
+                            // @ts-ignore
+                            if (stop === true)
+                                return;
+                            const res = await predicate(child, stopFct);
+                            if (res)
+                                result.push(child);
+                        });
+                    }
+                    await (0, Utilities_1.consumeBatch)(resProm);
+                    return arr;
+                });
             }
-            while (nextGen.length) {
-                currentGen = nextGen;
-                promises = [];
-                nextGen = [];
-                for (const curNode of currentGen) {
-                    promises.push(() => __awaiter(this, void 0, void 0, function* () {
-                        const arr = yield curNode.getChildrenInContext(context);
-                        const resProm = [];
-                        for (const child of arr) {
-                            resProm.push(() => __awaiter(this, void 0, void 0, function* () {
-                                // @ts-ignore
-                                if (stop === true)
-                                    return;
-                                const res = yield predicate(child, stopFct);
-                                if (res)
-                                    result.push(child);
-                            }));
-                        }
-                        yield (0, Utilities_1.consumeBatch)(resProm);
-                        return arr;
-                    }));
-                }
-                const childrenArrays = yield (0, Utilities_1.consumeBatch)(promises, 30);
-                // @ts-ignore
-                if (stop === true)
-                    break;
-                for (const children of childrenArrays) {
-                    for (const child of children) {
-                        if (!seen.has(child)) {
-                            nextGen.push(child);
-                            seen.add(child);
-                        }
+            const childrenArrays = await (0, Utilities_1.consumeBatch)(promises, 30);
+            // @ts-ignore
+            if (stop === true)
+                break;
+            for (const children of childrenArrays) {
+                for (const child of children) {
+                    if (!seen.has(child)) {
+                        nextGen.push(child);
+                        seen.add(child);
                     }
                 }
             }
-            return result;
-        });
+        }
+        return result;
     }
     /**
      * Recursively finds all the children nodes with type "nodeType".
@@ -874,25 +785,23 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If the predicate is not a function
      * @memberof SpinalNode
      */
-    browseAnClassifyByType(relationNames) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let dataStructure = {
-                types: [],
-                data: {},
-            };
-            yield this.find(relationNames, (node) => {
-                let type = node.getType().get();
-                if (dataStructure.types.indexOf(type) === -1) {
-                    dataStructure.types.push(type);
-                }
-                if (typeof dataStructure.data[type] === 'undefined') {
-                    dataStructure.data[type] = [];
-                }
-                dataStructure.data[type].push(node);
-                return false;
-            });
-            return dataStructure;
+    async browseAnClassifyByType(relationNames) {
+        let dataStructure = {
+            types: [],
+            data: {},
+        };
+        await this.find(relationNames, (node) => {
+            let type = node.getType().get();
+            if (dataStructure.types.indexOf(type) === -1) {
+                dataStructure.types.push(type);
+            }
+            if (typeof dataStructure.data[type] === 'undefined') {
+                dataStructure.data[type] = [];
+            }
+            dataStructure.data[type].push(node);
+            return false;
         });
+        return dataStructure;
     }
     /**
      * Recursively finds all the children nodes in the context for which the predicate is true..
@@ -902,35 +811,22 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If context is not a SpinalContext
      * @throws {TypeError} If the predicate is not a function
      */
-    findInContext(context, predicate = exports.DEFAULT_FIND_PREDICATE) {
-        var e_4, _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof predicate !== 'function') {
-                throw new Error('The predicate function must be a function');
-            }
-            const found = [];
-            let stop = false;
-            function stopFct() {
-                stop = true;
-            }
-            try {
-                for (var _b = __asyncValues(this.visitChildrenInContext(context)), _c; _c = yield _b.next(), !_c.done;) {
-                    const node = _c.value;
-                    if (predicate(node, stopFct))
-                        found.push(node);
-                    if (stop)
-                        break;
-                }
-            }
-            catch (e_4_1) { e_4 = { error: e_4_1 }; }
-            finally {
-                try {
-                    if (_c && !_c.done && (_a = _b.return)) yield _a.call(_b);
-                }
-                finally { if (e_4) throw e_4.error; }
-            }
-            return found;
-        });
+    async findInContext(context, predicate = exports.DEFAULT_FIND_PREDICATE) {
+        if (typeof predicate !== 'function') {
+            throw new Error('The predicate function must be a function');
+        }
+        const found = [];
+        let stop = false;
+        function stopFct() {
+            stop = true;
+        }
+        for await (const node of this.visitChildrenInContext(context)) {
+            if (predicate(node, stopFct))
+                found.push(node);
+            if (stop)
+                break;
+        }
+        return found;
     }
     /**
      * Recursively finds the first child node in the context for which the predicate is true.
@@ -940,34 +836,21 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If context is not a SpinalContext
      * @throws {TypeError} If the predicate is not a function
      */
-    findOneInContext(context, predicate = exports.DEFAULT_FIND_PREDICATE) {
-        var e_5, _a;
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof predicate !== 'function') {
-                throw new Error('The predicate function must be a function');
-            }
-            let stop = false;
-            function stopFct() {
-                stop = true;
-            }
-            try {
-                for (var _b = __asyncValues(this.visitChildrenInContext(context)), _c; _c = yield _b.next(), !_c.done;) {
-                    const node = _c.value;
-                    if (predicate(node, stopFct))
-                        return node;
-                    if (stop)
-                        break;
-                }
-            }
-            catch (e_5_1) { e_5 = { error: e_5_1 }; }
-            finally {
-                try {
-                    if (_c && !_c.done && (_a = _b.return)) yield _a.call(_b);
-                }
-                finally { if (e_5) throw e_5.error; }
-            }
-            return undefined;
-        });
+    async findOneInContext(context, predicate = exports.DEFAULT_FIND_PREDICATE) {
+        if (typeof predicate !== 'function') {
+            throw new Error('The predicate function must be a function');
+        }
+        let stop = false;
+        function stopFct() {
+            stop = true;
+        }
+        for await (const node of this.visitChildrenInContext(context)) {
+            if (predicate(node, stopFct))
+                return node;
+            if (stop)
+                break;
+        }
+        return undefined;
     }
     /**
      * Recursively finds all the children nodes in the context for which the predicate is true..
@@ -990,25 +873,23 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If an element of relationNames is not a string
      * @throws {TypeError} If the predicate is not a function
      */
-    browseAndClassifyByTypeInContext(context) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let dataStructure = {
-                types: [],
-                data: {},
-            };
-            yield this.findInContext(context, (node) => {
-                let type = node.getType().get();
-                if (dataStructure.types.indexOf(type) === -1) {
-                    dataStructure.types.push(type);
-                }
-                if (typeof dataStructure.data[type] === 'undefined') {
-                    dataStructure.data[type] = [];
-                }
-                dataStructure.data[type].push(node);
-                return false;
-            });
-            return dataStructure;
+    async browseAndClassifyByTypeInContext(context) {
+        let dataStructure = {
+            types: [],
+            data: {},
+        };
+        await this.findInContext(context, (node) => {
+            let type = node.getType().get();
+            if (dataStructure.types.indexOf(type) === -1) {
+                dataStructure.types.push(type);
+            }
+            if (typeof dataStructure.data[type] === 'undefined') {
+                dataStructure.data[type] = [];
+            }
+            dataStructure.data[type].push(node);
+            return false;
         });
+        return dataStructure;
     }
     /**
      * Recursively applies a function to all the children nodes.
@@ -1018,16 +899,14 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If an element of relationNames is not a string
      * @throws {TypeError} If the callback is not a function
      */
-    forEach(relationNames, callback) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof callback !== 'function') {
-                throw TypeError('callback must be a function');
-            }
-            const nodes = yield this.find(relationNames);
-            for (const node of nodes) {
-                callback(node);
-            }
-        });
+    async forEach(relationNames, callback) {
+        if (typeof callback !== 'function') {
+            throw TypeError('callback must be a function');
+        }
+        const nodes = await this.find(relationNames);
+        for (const node of nodes) {
+            callback(node);
+        }
     }
     /**
      * Recursively applies a function to all the children nodes in the context.
@@ -1036,16 +915,14 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If context is not a SpinalContext
      * @throws {TypeError} If the callback is not a function
      */
-    forEachInContext(context, callback) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof callback !== 'function') {
-                throw TypeError('callback must be a function');
-            }
-            const nodes = yield this.findInContext(context);
-            for (const node of nodes) {
-                callback(node);
-            }
-        });
+    async forEachInContext(context, callback) {
+        if (typeof callback !== 'function') {
+            throw TypeError('callback must be a function');
+        }
+        const nodes = await this.findInContext(context);
+        for (const node of nodes) {
+            callback(node);
+        }
     }
     /**
      * Recursively applies a function to all the children nodes and returns the results in an array.
@@ -1058,18 +935,16 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If the callback is not a function
      * @memberof SpinalNode
      */
-    map(relationNames, callback) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof callback !== 'function') {
-                throw TypeError('The callback function must be a function');
-            }
-            const nodes = yield this.find(relationNames);
-            const results = [];
-            for (const node of nodes) {
-                results.push(callback(node));
-            }
-            return results;
-        });
+    async map(relationNames, callback) {
+        if (typeof callback !== 'function') {
+            throw TypeError('The callback function must be a function');
+        }
+        const nodes = await this.find(relationNames);
+        const results = [];
+        for (const node of nodes) {
+            results.push(callback(node));
+        }
+        return results;
     }
     /**
      * Recursively applies a function to all the children nodes in the context
@@ -1082,144 +957,134 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @throws {TypeError} If the callback is not a function
      * @memberof SpinalNode
      */
-    mapInContext(context, callback) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof callback !== 'function') {
-                throw TypeError('The callback function must be a function');
-            }
-            const nodes = yield this.findInContext(context);
-            const results = [];
-            for (const node of nodes) {
-                results.push(callback(node));
-            }
-            return results;
-        });
+    async mapInContext(context, callback) {
+        if (typeof callback !== 'function') {
+            throw TypeError('The callback function must be a function');
+        }
+        const nodes = await this.findInContext(context);
+        const results = [];
+        for (const node of nodes) {
+            results.push(callback(node));
+        }
+        return results;
     }
     /**
      * @param {RelationSearch} relationNames
      * @return {*}  {AsyncGenerator<SpinalNode<any>, void, void>}
      * @memberof SpinalNode
      */
-    visitParents(relationNames) {
-        return __asyncGenerator(this, arguments, function* visitParents_1() {
-            const seen = new Set([this]);
-            let promises = [];
-            let nextGen = [this];
-            let currentGen = [];
-            while (nextGen.length) {
-                currentGen = nextGen;
-                promises = [];
-                nextGen = [];
-                for (const node of currentGen) {
-                    yield yield __await(node);
-                    promises.push(node.getParents(relationNames));
-                }
-                // eslint-disable-next-line no-await-in-loop
-                const childrenArrays = yield __await(Promise.all(promises));
-                for (const children of childrenArrays) {
-                    for (const child of children) {
-                        if (!seen.has(child)) {
-                            nextGen.push(child);
-                            seen.add(child);
-                        }
+    async *visitParents(relationNames) {
+        const seen = new Set([this]);
+        let promises = [];
+        let nextGen = [this];
+        let currentGen = [];
+        while (nextGen.length) {
+            currentGen = nextGen;
+            promises = [];
+            nextGen = [];
+            for (const node of currentGen) {
+                yield node;
+                promises.push(node.getParents(relationNames));
+            }
+            // eslint-disable-next-line no-await-in-loop
+            const childrenArrays = await Promise.all(promises);
+            for (const children of childrenArrays) {
+                for (const child of children) {
+                    if (!seen.has(child)) {
+                        nextGen.push(child);
+                        seen.add(child);
                     }
                 }
             }
-        });
+        }
     }
     /**
      * @param {SpinalContext<any>} context
      * @return {*}  {AsyncGenerator<SpinalNode<any>, void, void>}
      * @memberof SpinalNode
      */
-    visitParentsInContext(context, relationNames = [new RegExp('.*')]) {
-        return __asyncGenerator(this, arguments, function* visitParentsInContext_1() {
-            const seen = new Set([this]);
-            let promises = [];
-            let nextGen = [this];
-            let currentGen = [];
-            while (nextGen.length) {
-                currentGen = nextGen;
-                promises = [];
-                nextGen = [];
-                for (const node of currentGen) {
-                    yield yield __await(node);
-                    promises.push(node.getParentsInContext(context, relationNames));
-                }
-                // eslint-disable-next-line no-await-in-loop
-                const childrenArrays = yield __await(Promise.all(promises));
-                for (const children of childrenArrays) {
-                    for (const child of children) {
-                        if (!seen.has(child)) {
-                            nextGen.push(child);
-                            seen.add(child);
-                        }
+    async *visitParentsInContext(context, relationNames = [new RegExp('.*')]) {
+        const seen = new Set([this]);
+        let promises = [];
+        let nextGen = [this];
+        let currentGen = [];
+        while (nextGen.length) {
+            currentGen = nextGen;
+            promises = [];
+            nextGen = [];
+            for (const node of currentGen) {
+                yield node;
+                promises.push(node.getParentsInContext(context, relationNames));
+            }
+            // eslint-disable-next-line no-await-in-loop
+            const childrenArrays = await Promise.all(promises);
+            for (const children of childrenArrays) {
+                for (const child of children) {
+                    if (!seen.has(child)) {
+                        nextGen.push(child);
+                        seen.add(child);
                     }
                 }
             }
-        });
+        }
     }
     /**
      * @param {RelationSearch} relationNames
      * @return {*}  {AsyncGenerator<SpinalNode<any>, void, void>}
      * @memberof SpinalNode
      */
-    visitChildren(relationNames) {
-        return __asyncGenerator(this, arguments, function* visitChildren_1() {
-            const seen = new Set([this]);
-            let promises = [];
-            let nextGen = [this];
-            let currentGen = [];
-            while (nextGen.length) {
-                currentGen = nextGen;
-                promises = [];
-                nextGen = [];
-                for (const node of currentGen) {
-                    yield yield __await(node);
-                    promises.push(() => node.getChildren(relationNames));
-                }
-                const childrenArrays = yield __await((0, Utilities_1.consumeBatch)(promises, 30));
-                for (const children of childrenArrays) {
-                    for (const child of children) {
-                        if (!seen.has(child)) {
-                            nextGen.push(child);
-                            seen.add(child);
-                        }
+    async *visitChildren(relationNames) {
+        const seen = new Set([this]);
+        let promises = [];
+        let nextGen = [this];
+        let currentGen = [];
+        while (nextGen.length) {
+            currentGen = nextGen;
+            promises = [];
+            nextGen = [];
+            for (const node of currentGen) {
+                yield node;
+                promises.push(() => node.getChildren(relationNames));
+            }
+            const childrenArrays = await (0, Utilities_1.consumeBatch)(promises, 30);
+            for (const children of childrenArrays) {
+                for (const child of children) {
+                    if (!seen.has(child)) {
+                        nextGen.push(child);
+                        seen.add(child);
                     }
                 }
             }
-        });
+        }
     }
     /**
      * @param {SpinalContext<any>} context
      * @return {*}  {AsyncGenerator<SpinalNode<any>, void, void>}
      * @memberof SpinalNode
      */
-    visitChildrenInContext(context, relationNames = [new RegExp('.*')]) {
-        return __asyncGenerator(this, arguments, function* visitChildrenInContext_1() {
-            const seen = new Set([this]);
-            let promises = [];
-            let nextGen = [this];
-            let currentGen = [];
-            while (nextGen.length) {
-                currentGen = nextGen;
-                promises = [];
-                nextGen = [];
-                for (const node of currentGen) {
-                    yield yield __await(node);
-                    promises.push(() => node.getChildrenInContext(context, relationNames));
-                }
-                const childrenArrays = yield __await((0, Utilities_1.consumeBatch)(promises, 30));
-                for (const children of childrenArrays) {
-                    for (const child of children) {
-                        if (!seen.has(child)) {
-                            nextGen.push(child);
-                            seen.add(child);
-                        }
+    async *visitChildrenInContext(context, relationNames = [new RegExp('.*')]) {
+        const seen = new Set([this]);
+        let promises = [];
+        let nextGen = [this];
+        let currentGen = [];
+        while (nextGen.length) {
+            currentGen = nextGen;
+            promises = [];
+            nextGen = [];
+            for (const node of currentGen) {
+                yield node;
+                promises.push(() => node.getChildrenInContext(context, relationNames));
+            }
+            const childrenArrays = await (0, Utilities_1.consumeBatch)(promises, 30);
+            for (const children of childrenArrays) {
+                for (const child of children) {
+                    if (!seen.has(child)) {
+                        nextGen.push(child);
+                        seen.add(child);
                     }
                 }
             }
-        });
+        }
     }
     /**
      * Return the relation list corresponding to the relation type.
@@ -1262,18 +1127,16 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * Removes the node from all parent relation the property parents.
      * @protected
      */
-    _removeFromParents() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const promises = [];
-            for (const [, parent] of this.parents) {
-                for (let i = 0; i < parent.length; i += 1) {
-                    parent[i].load().then((parentRel) => {
-                        promises.push(parentRel.removeChild(this));
-                    });
-                }
+    async _removeFromParents() {
+        const promises = [];
+        for (const [, parent] of this.parents) {
+            for (let i = 0; i < parent.length; i += 1) {
+                parent[i].load().then((parentRel) => {
+                    promises.push(parentRel.removeChild(this));
+                });
             }
-            yield Promise.all(promises);
-        });
+        }
+        await Promise.all(promises);
     }
     /**
      * Adds the relation as parent of the node.
@@ -1318,16 +1181,14 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
      * @returns {Promise<void>} An empty promise
      * @protected
      */
-    _removeFromChildren() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const promises = [];
-            for (const [, relationMap] of this.children) {
-                for (const [, relation] of relationMap) {
-                    promises.push(relation.removeFromGraph());
-                }
+    async _removeFromChildren() {
+        const promises = [];
+        for (const [, relationMap] of this.children) {
+            for (const [, relation] of relationMap) {
+                promises.push(relation.removeFromGraph());
             }
-            yield Promise.all(promises);
-        });
+        }
+        await Promise.all(promises);
     }
     /**
      * @private
@@ -1378,11 +1239,16 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
     }
     sendEventFunc(eventName, childNode, contextNode) {
         if (this.info.activeEventSender && this.info.activeEventSender.get()) {
-            const data = Object.assign(Object.assign(Object.assign({ nodeId: this.getId().get() }, (childNode &&
-                !Array.isArray(childNode) && { childId: childNode.getId().get() })), (childNode &&
-                Array.isArray(childNode) && {
-                childrenIds: childNode.map((node) => node.getId().get()),
-            })), { contextId: contextNode && contextNode.getId().get() });
+            const data = {
+                nodeId: this.getId().get(),
+                ...(childNode &&
+                    !Array.isArray(childNode) && { childId: childNode.getId().get() }),
+                ...(childNode &&
+                    Array.isArray(childNode) && {
+                    childrenIds: childNode.map((node) => node.getId().get()),
+                }),
+                contextId: contextNode && contextNode.getId().get(),
+            };
             spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter.emit(eventName, data);
         }
     }

@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalRelationLstPtr = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -105,19 +96,17 @@ class SpinalRelationLstPtr extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @throws {TypeError} If the context is not a SpinalContext
      * @memberof SpinalRelationLstPtr
      */
-    getChildrenInContext(context) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const promises = [];
-            if (!(context instanceof SpinalContext_1.SpinalContext)) {
-                return Promise.reject(TypeError('context must be a SpinalContext'));
-            }
-            for (let i = 0; i < this.children.length; i += 1) {
-                const ptr = this.children[i];
-                promises.push(ptr.load());
-            }
-            const children = yield Promise.all(promises);
-            return children.filter((child) => child.belongsToContext(context));
-        });
+    async getChildrenInContext(context) {
+        const promises = [];
+        if (!(context instanceof SpinalContext_1.SpinalContext)) {
+            return Promise.reject(TypeError('context must be a SpinalContext'));
+        }
+        for (let i = 0; i < this.children.length; i += 1) {
+            const ptr = this.children[i];
+            promises.push(ptr.load());
+        }
+        const children = await Promise.all(promises);
+        return children.filter((child) => child.belongsToContext(context));
     }
     /**
      * Returns the type of the relation.
@@ -136,23 +125,21 @@ class SpinalRelationLstPtr extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @returns {Promise<SpinalNode<T>>} Promise containing the node that was added
      * @memberof SpinalRelationLstPtr
      */
-    addChild(node) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let nodeCreate = node;
-            if (!(node instanceof spinal_core_connectorjs_1.Model)) {
-                throw new Error('Cannot add a child witch is not an instance of SpinalNode or Model.');
-            }
-            else if (!(node instanceof SpinalNode_1.SpinalNode)) {
-                nodeCreate = new SpinalNode_1.SpinalNode(undefined, undefined, node);
-            }
-            if (this.getChildrenIds().indexOf(nodeCreate.getId().get()) !== -1) {
-                throw new Error('Cannot add a child twice to the same relation.');
-            }
-            const tmpNodeCreate = nodeCreate;
-            tmpNodeCreate._addParent(this);
-            this.children.push(new SpinalNodePointer_1.SpinalNodePointer(tmpNodeCreate));
-            return tmpNodeCreate;
-        });
+    async addChild(node) {
+        let nodeCreate = node;
+        if (!(node instanceof spinal_core_connectorjs_1.Model)) {
+            throw new Error('Cannot add a child witch is not an instance of SpinalNode or Model.');
+        }
+        else if (!(node instanceof SpinalNode_1.SpinalNode)) {
+            nodeCreate = new SpinalNode_1.SpinalNode(undefined, undefined, node);
+        }
+        if (this.getChildrenIds().indexOf(nodeCreate.getId().get()) !== -1) {
+            throw new Error('Cannot add a child twice to the same relation.');
+        }
+        const tmpNodeCreate = nodeCreate;
+        tmpNodeCreate._addParent(this);
+        this.children.push(new SpinalNodePointer_1.SpinalNodePointer(tmpNodeCreate));
+        return tmpNodeCreate;
     }
     /**
      * Removes a child from the relation.

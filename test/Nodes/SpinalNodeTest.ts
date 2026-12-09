@@ -32,7 +32,7 @@ import {
 import { FileSystem, Model } from 'spinal-core-connectorjs';
 import 'mocha';
 
-import * as assert from 'assert';
+import assert from 'assert';
 
 const DEFAULT_SPINAL_NODE_NAME = 'undefined';
 const DEFAULT_SPINAL_NODE_TYPE = 'SpinalNode';

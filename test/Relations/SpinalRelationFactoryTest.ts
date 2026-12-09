@@ -33,7 +33,7 @@ import {
   SpinalRelationFactory,
 } from '../../src';
 
-import * as assert from 'assert';
+import assert from 'assert';
 import 'mocha';
 
 const DEFAULT_NODE = new SpinalNode();

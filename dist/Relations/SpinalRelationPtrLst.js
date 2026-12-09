@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalRelationPtrLst = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -93,15 +84,13 @@ class SpinalRelationPtrLst extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @returns {Promise<SpinalNode<any>[]>} The children of the relation
      * @memberof SpinalRelationPtrLst
      */
-    getChildren() {
-        return __awaiter(this, void 0, void 0, function* () {
-            const childrenLst = yield this.children.load();
-            const children = [];
-            for (let i = 0; i < childrenLst.length; i += 1) {
-                children.push(childrenLst[i]);
-            }
-            return children;
-        });
+    async getChildren() {
+        const childrenLst = await this.children.load();
+        const children = [];
+        for (let i = 0; i < childrenLst.length; i += 1) {
+            children.push(childrenLst[i]);
+        }
+        return children;
     }
     /**
      * Return all the children of the relation associated to a certain context.
@@ -110,21 +99,19 @@ class SpinalRelationPtrLst extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @throws {TypeError} If the context is not a SpinalContext
      * @memberof SpinalRelationPtrLst
      */
-    getChildrenInContext(context) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const childrenLst = yield this.children.load();
-            const children = [];
-            if (!(context instanceof SpinalContext_1.SpinalContext)) {
-                throw TypeError('context must be a SpinalContext');
+    async getChildrenInContext(context) {
+        const childrenLst = await this.children.load();
+        const children = [];
+        if (!(context instanceof SpinalContext_1.SpinalContext)) {
+            throw TypeError('context must be a SpinalContext');
+        }
+        for (let i = 0; i < childrenLst.length; i += 1) {
+            const child = childrenLst[i];
+            if (child.belongsToContext(context)) {
+                children.push(child);
             }
-            for (let i = 0; i < childrenLst.length; i += 1) {
-                const child = childrenLst[i];
-                if (child.belongsToContext(context)) {
-                    children.push(child);
-                }
-            }
-            return children;
-        });
+        }
+        return children;
     }
     /**
      * Returns the type of the relation.
@@ -143,26 +130,24 @@ class SpinalRelationPtrLst extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @returns {Promise<SpinalNode<T>>} Promise containing the node that was added
      * @memberof SpinalRelationPtrLst
      */
-    addChild(node) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let nodeCreate = node;
-            if (!(node instanceof spinal_core_connectorjs_1.Model)) {
-                throw new Error('Cannot add a child witch is not an instance of SpinalNode or Model.');
-            }
-            else if (!(node instanceof SpinalNode_1.SpinalNode)) {
-                nodeCreate = new SpinalNode_1.SpinalNode(undefined, undefined, node);
-            }
-            const tmpNodeCreate = nodeCreate;
-            if (this.getChildrenIds().indexOf(tmpNodeCreate.getId().get()) !== -1) {
-                throw new Error('Cannot add a child twice to the same relation.');
-            }
-            yield this.children.load().then((children) => {
-                this.children.info.ids.push(tmpNodeCreate.getId());
-                tmpNodeCreate._addParent(this);
-                children.push(tmpNodeCreate);
-            });
-            return tmpNodeCreate;
+    async addChild(node) {
+        let nodeCreate = node;
+        if (!(node instanceof spinal_core_connectorjs_1.Model)) {
+            throw new Error('Cannot add a child witch is not an instance of SpinalNode or Model.');
+        }
+        else if (!(node instanceof SpinalNode_1.SpinalNode)) {
+            nodeCreate = new SpinalNode_1.SpinalNode(undefined, undefined, node);
+        }
+        const tmpNodeCreate = nodeCreate;
+        if (this.getChildrenIds().indexOf(tmpNodeCreate.getId().get()) !== -1) {
+            throw new Error('Cannot add a child twice to the same relation.');
+        }
+        await this.children.load().then((children) => {
+            this.children.info.ids.push(tmpNodeCreate.getId());
+            tmpNodeCreate._addParent(this);
+            children.push(tmpNodeCreate);
         });
+        return tmpNodeCreate;
     }
     /**
      * Removes a child from the relation.
@@ -171,16 +156,14 @@ class SpinalRelationPtrLst extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @throws {Error} If the given node is not a child
      * @memberof SpinalRelationPtrLst
      */
-    removeChild(node) {
-        return __awaiter(this, void 0, void 0, function* () {
-            const childrenLst = yield this.children.load();
-            if (!childrenLst.contains(node)) {
-                throw Error('The node is not a child');
-            }
-            childrenLst.remove(node);
-            this.children.info.ids.remove(node.getId());
-            node._removeParent(this);
-        });
+    async removeChild(node) {
+        const childrenLst = await this.children.load();
+        if (!childrenLst.contains(node)) {
+            throw Error('The node is not a child');
+        }
+        childrenLst.remove(node);
+        this.children.info.ids.remove(node.getId());
+        node._removeParent(this);
     }
     /**
      * Removes children from the relation.
@@ -191,31 +174,29 @@ class SpinalRelationPtrLst extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @throws {Error} If one of the nodes is not a child
      * @memberof SpinalRelationPtrLst
      */
-    removeChildren(nodes = []) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!Array.isArray(nodes)) {
-                throw TypeError('node must be an array');
+    async removeChildren(nodes = []) {
+        if (!Array.isArray(nodes)) {
+            throw TypeError('node must be an array');
+        }
+        const childrenLst = await this.children.load();
+        let error = false;
+        if (nodes.length === 0) {
+            for (let idx = 0; idx < childrenLst.length; idx++) {
+                childrenLst[idx]._removeParent(this);
             }
-            const childrenLst = yield this.children.load();
-            let error = false;
-            if (nodes.length === 0) {
-                for (let idx = 0; idx < childrenLst.length; idx++) {
-                    childrenLst[idx]._removeParent(this);
-                }
-                childrenLst.clear();
-                this.children.info.ids.clear();
-                return;
-            }
-            for (const node of nodes) {
-                const index = childrenLst.indexOf(node);
-                childrenLst.remove(node);
-                this.children.info.ids.remove(node.getId());
-                node._removeParent(this);
-            }
-            if (error) {
-                throw Error('Could not remove all nodes');
-            }
-        });
+            childrenLst.clear();
+            this.children.info.ids.clear();
+            return;
+        }
+        for (const node of nodes) {
+            const index = childrenLst.indexOf(node);
+            childrenLst.remove(node);
+            this.children.info.ids.remove(node.getId());
+            node._removeParent(this);
+        }
+        if (error) {
+            throw Error('Could not remove all nodes');
+        }
     }
 }
 exports.SpinalRelationPtrLst = SpinalRelationPtrLst;

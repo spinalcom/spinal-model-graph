@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalRelationRef = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -135,23 +126,21 @@ class SpinalRelationRef extends BaseSpinalRelation_1.BaseSpinalRelation {
      * @returns {Promise<SpinalNode<T>>} Promise containing the node that was added
      * @memberof SpinalRelationRef
      */
-    addChild(node) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let nodeCreate = node;
-            if (!(node instanceof spinal_core_connectorjs_1.Model)) {
-                throw new TypeError('Cannot add a child witch is not an instance of SpinalNode or Model.');
-            }
-            else if (!(node instanceof SpinalNode_1.SpinalNode)) {
-                nodeCreate = new SpinalNode_1.SpinalNode(undefined, undefined, node);
-            }
-            const tmpNodeCreate = nodeCreate;
-            if (this.getChildrenIds().indexOf(tmpNodeCreate.getId().get()) !== -1) {
-                throw new Error('Cannot add a child twice to the same relation.');
-            }
-            this.children.push(tmpNodeCreate);
-            tmpNodeCreate._addParent(this);
-            return tmpNodeCreate;
-        });
+    async addChild(node) {
+        let nodeCreate = node;
+        if (!(node instanceof spinal_core_connectorjs_1.Model)) {
+            throw new TypeError('Cannot add a child witch is not an instance of SpinalNode or Model.');
+        }
+        else if (!(node instanceof SpinalNode_1.SpinalNode)) {
+            nodeCreate = new SpinalNode_1.SpinalNode(undefined, undefined, node);
+        }
+        const tmpNodeCreate = nodeCreate;
+        if (this.getChildrenIds().indexOf(tmpNodeCreate.getId().get()) !== -1) {
+            throw new Error('Cannot add a child twice to the same relation.');
+        }
+        this.children.push(tmpNodeCreate);
+        tmpNodeCreate._addParent(this);
+        return tmpNodeCreate;
     }
     /**
      * Removes a child from the relation.

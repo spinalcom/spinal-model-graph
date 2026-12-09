@@ -24,7 +24,7 @@
 
 import { SpinalSet } from '../src';
 import 'mocha';
-import * as assert from 'assert';
+import assert from 'assert';
 
 describe('SpinalSet', () => {
   describe('How to use the constructor', () => {

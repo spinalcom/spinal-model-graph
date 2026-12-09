@@ -29,7 +29,7 @@ import {
 } from '../../src';
 import 'mocha';
 
-import * as assert from 'assert';
+import assert from 'assert';
 const DEFAULT_NODE = new SpinalNode();
 const DEFAULT_CONTEXT = new SpinalContext();
 const DEFAULT_RELATION_NAME = 'relationName';

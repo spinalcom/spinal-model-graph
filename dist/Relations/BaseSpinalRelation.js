@@ -22,15 +22,6 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BaseSpinalRelation = void 0;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
@@ -162,36 +153,32 @@ class BaseSpinalRelation extends spinal_core_connectorjs_1.Model {
      * @throws {Error} If one of the nodes is not a child
      * @memberof BaseSpinalRelation
      */
-    removeChildren(nodesToDelete = []) {
-        return __awaiter(this, void 0, void 0, function* () {
-            let nodes = nodesToDelete;
-            const promises = [];
-            if (!Array.isArray(nodes)) {
-                throw TypeError('node must be an array');
-            }
-            if (nodes.length === 0) {
-                nodes = yield this.getChildren();
-            }
-            for (const node of nodes) {
-                promises.push(this.removeChild(node));
-            }
-            try {
-                yield Promise.all(promises);
-            }
-            catch (error) {
-                throw Error('Could not remove all nodes');
-            }
-        });
+    async removeChildren(nodesToDelete = []) {
+        let nodes = nodesToDelete;
+        const promises = [];
+        if (!Array.isArray(nodes)) {
+            throw TypeError('node must be an array');
+        }
+        if (nodes.length === 0) {
+            nodes = await this.getChildren();
+        }
+        for (const node of nodes) {
+            promises.push(this.removeChild(node));
+        }
+        try {
+            await Promise.all(promises);
+        }
+        catch (error) {
+            throw Error('Could not remove all nodes');
+        }
     }
     /**
      * Removes the relation from the graph.
      * @returns {Promise<void>} An empty promise
      * @memberof BaseSpinalRelation
      */
-    removeFromGraph() {
-        return __awaiter(this, void 0, void 0, function* () {
-            yield Promise.all([this._removeFromParent(), this.removeChildren()]);
-        });
+    async removeFromGraph() {
+        await Promise.all([this._removeFromParent(), this.removeChildren()]);
     }
     /**
      * Removes the relation from the parent.
@@ -199,18 +186,16 @@ class BaseSpinalRelation extends spinal_core_connectorjs_1.Model {
      * @private
      * @memberof BaseSpinalRelation
      */
-    _removeFromParent() {
-        return __awaiter(this, void 0, void 0, function* () {
-            try {
-                const parent = yield this.getParent();
-                const relationMap = parent._getChildrenType(this.getType());
-                relationMap.delete(this.getName().get());
-                this.parent.unset();
-            }
-            catch (e) {
-                return undefined;
-            }
-        });
+    async _removeFromParent() {
+        try {
+            const parent = await this.getParent();
+            const relationMap = parent._getChildrenType(this.getType());
+            relationMap.delete(this.getName().get());
+            this.parent.unset();
+        }
+        catch (e) {
+            return undefined;
+        }
     }
 }
 exports.BaseSpinalRelation = BaseSpinalRelation;

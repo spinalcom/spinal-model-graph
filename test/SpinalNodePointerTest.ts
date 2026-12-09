@@ -25,7 +25,7 @@
 import { SpinalNode, SpinalNodePointer } from '../src';
 import { FileSystem, Model } from 'spinal-core-connectorjs';
 import 'mocha';
-import * as assert from 'assert';
+import assert from 'assert';
 const DEFAULT_NODE = new SpinalNode('test', 'test', new Model());
 const DEFAULT_MODEL = new Model();
 

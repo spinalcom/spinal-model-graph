@@ -22,17 +22,11 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.toRegex = exports.consumeBatch = exports.loadParentRelation = exports.guid = void 0;
+exports.guid = guid;
+exports.loadParentRelation = loadParentRelation;
+exports.consumeBatch = consumeBatch;
+exports.toRegex = toRegex;
 /**
  * Generates a random number and returns in a string.
  * @returns {String} Random number in a string
@@ -50,48 +44,41 @@ function s4() {
 function guid() {
     return `${s4()}-${s4()}-${s4()}-${Date.now().toString(16)}`;
 }
-exports.guid = guid;
-function loadParentRelation(spinalNodePointer, context) {
-    return __awaiter(this, void 0, void 0, function* () {
-        try {
-            const relation = yield spinalNodePointer.load();
-            if (relation && context && relation.belongsToContext(context) === false) {
-                return undefined;
-            }
-            try {
-                const parent = yield relation.getParent();
-                if (context && parent.belongsToContext(context) === false)
-                    return undefined;
-                return parent;
-            }
-            catch (e) {
-                relation.removeFromGraph();
-                return undefined;
-            }
-        }
-        catch (e) {
+async function loadParentRelation(spinalNodePointer, context) {
+    try {
+        const relation = await spinalNodePointer.load();
+        if (relation && context && relation.belongsToContext(context) === false) {
             return undefined;
         }
-    });
-}
-exports.loadParentRelation = loadParentRelation;
-function consumeBatch(promises, batchSize = 10) {
-    return __awaiter(this, void 0, void 0, function* () {
-        let index = 0;
-        const result = [];
-        while (index < promises.length) {
-            let endIndex = index + batchSize;
-            if (promises.length <= endIndex)
-                endIndex = promises.length;
-            const slice = promises.slice(index, endIndex);
-            const resProm = yield Promise.all(slice.map((e) => e()));
-            result.push(...resProm);
-            index = endIndex;
+        try {
+            const parent = await relation.getParent();
+            if (context && parent.belongsToContext(context) === false)
+                return undefined;
+            return parent;
         }
-        return result;
-    });
+        catch (e) {
+            relation.removeFromGraph();
+            return undefined;
+        }
+    }
+    catch (e) {
+        return undefined;
+    }
 }
-exports.consumeBatch = consumeBatch;
+async function consumeBatch(promises, batchSize = 10) {
+    let index = 0;
+    const result = [];
+    while (index < promises.length) {
+        let endIndex = index + batchSize;
+        if (promises.length <= endIndex)
+            endIndex = promises.length;
+        const slice = promises.slice(index, endIndex);
+        const resProm = await Promise.all(slice.map((e) => e()));
+        result.push(...resProm);
+        index = endIndex;
+    }
+    return result;
+}
 /**
  * Converts a string, regex or an array of strings/regex to a single regex ( big Regex joining array elements with OR ).
  *
@@ -110,7 +97,6 @@ function toRegex(relationNames) {
     // Combine into one big regex
     return new RegExp(`^(?:${sources.join('|')})$`);
 }
-exports.toRegex = toRegex;
 // export function sendEventFunc(eventName: string, parentNode: SpinalNode<any>, childNode: SpinalNode<any>, contextNode: SpinalContext<any>) {
 //   spinalEventEmitter.emit(eventName,);
 // }

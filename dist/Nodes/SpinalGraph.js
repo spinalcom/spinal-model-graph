@@ -1,13 +1,4 @@
 "use strict";
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.SpinalGraph = void 0;
 /*
@@ -63,13 +54,11 @@ class SpinalGraph extends SpinalNode_1.SpinalNode {
      * @returns {Promise<SpinalContext>} The added context
      * @throws {TypeError} If the context is not a context
      */
-    addContext(context) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (!(context instanceof SpinalContext_1.SpinalContext)) {
-                throw new TypeError('context must be a context');
-            }
-            return this.addChild(context, constants_1.HAS_CONTEXT_RELATION_NAME, SpinalRelationFactory_1.SPINAL_RELATION_TYPE);
-        });
+    async addContext(context) {
+        if (!(context instanceof SpinalContext_1.SpinalContext)) {
+            throw new TypeError('context must be a context');
+        }
+        return this.addChild(context, constants_1.HAS_CONTEXT_RELATION_NAME, SpinalRelationFactory_1.SPINAL_RELATION_TYPE);
     }
     /**
      * Searches for a context using its name.
@@ -77,23 +66,19 @@ class SpinalGraph extends SpinalNode_1.SpinalNode {
      * @returns {SpinalContext | undefined} The wanted context or undefined
      * @throws {TypeError} If name is not a string
      */
-    getContext(name) {
-        return __awaiter(this, void 0, void 0, function* () {
-            if (typeof name !== 'string') {
-                throw TypeError('name must be string');
-            }
-            const children = yield this.getChildren([constants_1.HAS_CONTEXT_RELATION_NAME]);
-            return children.find((child) => child.info.name.get() === name);
-        });
+    async getContext(name) {
+        if (typeof name !== 'string') {
+            throw TypeError('name must be string');
+        }
+        const children = await this.getChildren([constants_1.HAS_CONTEXT_RELATION_NAME]);
+        return children.find((child) => child.info.name.get() === name);
     }
     /**
      * Empty override of the SpinalNode method.
      * @override
      * @returns {Promise<nothing>} An empty promise
      */
-    removeFromGraph() {
-        return __awaiter(this, void 0, void 0, function* () { });
-    }
+    async removeFromGraph() { }
 }
 exports.SpinalGraph = SpinalGraph;
 spinal_core_connectorjs_1.spinalCore.register_models([SpinalGraph]);
