@@ -77,7 +77,8 @@ class SpinalSet extends spinal_core_connectorjs_1.Model {
      * @memberof SpinalSet
      */
     values() {
-        return this._attribute_names;
+        // a copy: the connector shares and freezes the names arrays, and replaces them on add/remove
+        return this._attribute_names.slice();
     }
     /**
      * Deletes an element.
@@ -97,9 +98,8 @@ class SpinalSet extends spinal_core_connectorjs_1.Model {
      * @memberof SpinalSet
      */
     clear() {
-        const values = this.values();
-        while (values[0]) {
-            this.delete(values[0]);
+        for (const name of this._attribute_names.slice()) {
+            this.rem_attr(name);
         }
     }
     /**

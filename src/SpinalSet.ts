@@ -81,7 +81,8 @@ class SpinalSet extends Model {
    * @memberof SpinalSet
    */
   values(): string[] {
-    return this._attribute_names;
+    // a copy: the connector shares and freezes the names arrays, and replaces them on add/remove
+    return this._attribute_names.slice();
   }
 
   /**
@@ -104,10 +105,8 @@ class SpinalSet extends Model {
    * @memberof SpinalSet
    */
   clear(): void {
-    const values = this.values();
-
-    while (values[0]) {
-      this.delete(values[0]);
+    for (const name of this._attribute_names.slice()) {
+      this.rem_attr(name);
     }
   }
 
