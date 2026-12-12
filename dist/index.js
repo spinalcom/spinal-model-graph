@@ -23,7 +23,7 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SpinalSet = exports.SpinalNodePointer = exports.SpinalMap = exports.SpinalRelationRef = exports.SpinalRelationLstPtrLst = exports.SpinalRelationPtrLst = exports.SpinalRelationLstPtr = exports.SPINAL_RELATION_TYPE = exports.SPINAL_RELATION_LST_PTR_LST_TYPE = exports.SPINAL_RELATION_PTR_LST_TYPE = exports.SPINAL_RELATION_LST_PTR_TYPE = exports.SpinalRelationFactory = exports.SpinalNode = exports.DEFAULT_FIND_PREDICATE = exports.SpinalGraph = exports.SpinalContext = exports.REMOVE_CHILD_EVENT = exports.REMOVE_CHILDREN_EVENT = exports.ADD_CHILD_IN_CONTEXT_EVENT = exports.ADD_CHILD_EVENT = void 0;
+exports.HUB_SEARCH_MAX_LIMIT = exports.foldName = exports.SpinalSet = exports.SpinalNodePointer = exports.SpinalMap = exports.SpinalRelationRef = exports.SpinalRelationLstPtrLst = exports.SpinalRelationPtrLst = exports.SpinalRelationLstPtr = exports.SPINAL_RELATION_TYPE = exports.SPINAL_RELATION_LST_PTR_LST_TYPE = exports.SPINAL_RELATION_PTR_LST_TYPE = exports.SPINAL_RELATION_LST_PTR_TYPE = exports.SpinalRelationFactory = exports.SpinalNode = exports.DEFAULT_FIND_PREDICATE = exports.SpinalGraph = exports.SpinalContext = exports.REMOVE_CHILD_EVENT = exports.REMOVE_CHILDREN_EVENT = exports.ADD_CHILD_IN_CONTEXT_EVENT = exports.ADD_CHILD_EVENT = void 0;
 var constants_1 = require("./constants");
 Object.defineProperty(exports, "ADD_CHILD_EVENT", { enumerable: true, get: function () { return constants_1.ADD_CHILD_EVENT; } });
 Object.defineProperty(exports, "ADD_CHILD_IN_CONTEXT_EVENT", { enumerable: true, get: function () { return constants_1.ADD_CHILD_IN_CONTEXT_EVENT; } });
@@ -56,4 +56,7 @@ var SpinalNodePointer_1 = require("./SpinalNodePointer");
 Object.defineProperty(exports, "SpinalNodePointer", { enumerable: true, get: function () { return SpinalNodePointer_1.SpinalNodePointer; } });
 var SpinalSet_1 = require("./SpinalSet");
 Object.defineProperty(exports, "SpinalSet", { enumerable: true, get: function () { return SpinalSet_1.SpinalSet; } });
+var HubSearch_1 = require("./HubSearch");
+Object.defineProperty(exports, "foldName", { enumerable: true, get: function () { return HubSearch_1.foldName; } });
+Object.defineProperty(exports, "HUB_SEARCH_MAX_LIMIT", { enumerable: true, get: function () { return HubSearch_1.HUB_SEARCH_MAX_LIMIT; } });
 //# sourceMappingURL=index.js.map

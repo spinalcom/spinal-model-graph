@@ -1,6 +1,6 @@
 {
   "name": "spinal-model-graph",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "description": "The spinal graph is a data structure",
   "main": "dist/index.js",
   "types": "declarations/index.d.ts",
@@ -9,6 +9,7 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "test:node": "vitest run test/Nodes/SpinalNodeTest.ts",
+    "test:hub": "vitest run test/hub",
     "build": "rm -rf declarations dist && tsc",
     "dev": "rm -rf declarations dist && tsc -w",
     "docs": "rm -rf docs && typedoc --excludeExternals --readme README.md src",

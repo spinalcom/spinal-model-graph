@@ -22,7 +22,7 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
@@ -31,6 +31,8 @@ export default defineConfig({
     fileParallelism: false, // run test files one after another
     maxWorkers: 1, // single worker
     include: ['test/**/*.ts'],
+    // programs the hub tests start (test/hub)
+    exclude: [...configDefaults.exclude, 'test/hub/scripts/**'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

@@ -25,3 +25,5 @@ export { SpinalRelationRef } from './Relations/SpinalRelationRef';
 export { SpinalMap } from './SpinalMap';
 export { SpinalNodePointer } from './SpinalNodePointer';
 export { SpinalSet } from './SpinalSet';
+export { foldName, HUB_SEARCH_MAX_LIMIT } from './HubSearch';
+export type { SpinalHubQuery, SpinalHubSearch, SpinalHubSearchOptions, SpinalHubSearchResult, } from './HubSearch';

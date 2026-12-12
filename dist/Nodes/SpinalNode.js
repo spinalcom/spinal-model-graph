@@ -33,6 +33,7 @@ const SpinalNodePointer_1 = require("../SpinalNodePointer");
 const SpinalSet_1 = require("../SpinalSet");
 const Utilities_1 = require("../Utilities");
 const SpinalContext_1 = require("./SpinalContext");
+const HubSearch_1 = require("../HubSearch");
 const DEFAULT_FIND_PREDICATE = () => true;
 exports.DEFAULT_FIND_PREDICATE = DEFAULT_FIND_PREDICATE;
 /**
@@ -827,6 +828,207 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
             dataStructure.data[type].push(node);
         }
         return dataStructure;
+    }
+    /**
+     * Searches the nodes under this node in the memory of the hub (graph search: SpinalHub 4.6.6 alpha or later with
+     * graph-search and spinal-core-connectorjs 2.8.0), then loads only the nodes found. Gives the nodes the client walk
+     * of find / findInContext gives for the same filters, in the same order (breadth first, this node first when it
+     * matches), without loading the nodes on the way.
+     *
+     * When the hub cannot answer, the client walks the graph as find / findInContext do (unless fallback is false), and
+     * the result says why: a hub or a connector without graph search ('unsupported', 'connector', 'no-connection'),
+     * this node or the context not on the hub yet ('unknown'), this node not loaded by this connection ('refused'), the
+     * hub's budget or its 100,000 nodes per search reached before the end ('budget'), a RegExp relation name
+     * ('regexp'), more than 4 info keys ('query').
+     *
+     * The hub searches what it has: changes of this program not yet sent to the hub are not seen (the client walk sees
+     * them). A node the hub found and freed before its load is left out.
+     * @param {SpinalHubSearch} [search={}] filters (types, id, name, info), context or relations, limit, fallback
+     * @returns {Promise<SpinalHubSearchResult>} the nodes, and whether the hub searched
+     * @throws {TypeError} If the search is malformed
+     */
+    async searchOnHub(search = {}) {
+        (0, HubSearch_1.checkHubQuery)(search);
+        const { context, limit } = search;
+        const fallback = search.fallback !== false;
+        if (context !== undefined && !(context instanceof SpinalContext_1.SpinalContext)) {
+            throw new TypeError('context must be a SpinalContext');
+        }
+        let names = search.relations === undefined
+            ? []
+            : Array.isArray(search.relations)
+                ? search.relations
+                : [search.relations];
+        for (const name of names) {
+            if (typeof name !== 'string' && !(name instanceof RegExp)) {
+                throw new TypeError('The RelationNames must be string | RegExp | (string | RegExp)[]');
+            }
+        }
+        if (context !== undefined && names.length > 0) {
+            throw new TypeError('searchOnHub: give a context or relations, not both');
+        }
+        if (limit !== undefined && (!Number.isInteger(limit) || limit < 1)) {
+            throw new TypeError('limit must be a positive integer');
+        }
+        const walk = async (why) => {
+            if (!fallback)
+                throw (0, HubSearch_1.hubSearchError)(why);
+            const nodes = await this._walkForHubSearch(search, names);
+            return { nodes, onHub: false, truncated: false, why };
+        };
+        if (names.some((name) => name instanceof RegExp))
+            return walk('regexp');
+        if (search.info && Object.keys(search.info).length > 4) {
+            return walk('query');
+        }
+        const fs = (0, HubSearch_1.hubSearchConnection)();
+        if (fs === undefined)
+            return walk('no-connection');
+        if (fs === null)
+            return walk('connector');
+        const wire = {
+            limit: limit === undefined
+                ? HubSearch_1.HUB_SEARCH_MAX_LIMIT
+                : Math.min(limit, HubSearch_1.HUB_SEARCH_MAX_LIMIT),
+        };
+        for (const key of ['types', 'id', 'name', 'info']) {
+            if (search[key] !== undefined)
+                wire[key] = search[key];
+        }
+        if (context !== undefined)
+            wire.context = context;
+        if (names.length > 0)
+            wire.relations = names;
+        let res;
+        try {
+            res = await fs.find_nodes(this, wire);
+        }
+        catch (e) {
+            const code = (0, HubSearch_1.isHubSearchFallback)(e);
+            if (code && fallback)
+                return walk(code);
+            throw e;
+        }
+        const complete = !res.truncated ||
+            (limit !== undefined && res.ids.length >= limit) ||
+            (search.id !== undefined && res.ids.length > 0);
+        if (!complete && fallback)
+            return walk('budget');
+        const models = await fs.load_ptrs(res.ids);
+        return {
+            nodes: models.filter((m) => m !== undefined && m !== null),
+            onHub: true,
+            truncated: !complete,
+            visited: res.visited,
+        };
+    }
+    /**
+     * find with the search on the hub (searchOnHub): the nodes under this node, following relationNames, that match
+     * the query, in the order of find.
+     * @param {RelationSearch} [relationNames=[]] relation names to follow, exact; [] all. A RegExp: the client walk
+     * @param {SpinalHubQuery} [query={}] types, id, name, info
+     * @param {SpinalHubSearchOptions} [options={}] limit, fallback
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    async findOnHub(relationNames = [], query = {}, options = {}) {
+        const res = await this.searchOnHub({
+            ...query,
+            ...options,
+            relations: relationNames,
+        });
+        return res.nodes;
+    }
+    /**
+     * findByType with the search on the hub (searchOnHub).
+     * @param {string|string[]} relationNames relation names to follow
+     * @param {string} nodeType Type of node to find in children
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    findByTypeOnHub(relationNames, nodeType) {
+        return this.findOnHub(relationNames, { types: nodeType });
+    }
+    /**
+     * findInContext with the search on the hub (searchOnHub): the nodes under this node in the context that match the
+     * query, in the order of findInContext.
+     * @param {SpinalContext} context Context to use for the search
+     * @param {SpinalHubQuery} [query={}] types, id, name, info
+     * @param {SpinalHubSearchOptions} [options={}] limit, fallback
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    async findInContextOnHub(context, query = {}, options = {}) {
+        if (!(context instanceof SpinalContext_1.SpinalContext)) {
+            throw new TypeError('context must be a SpinalContext');
+        }
+        const res = await this.searchOnHub({ ...query, ...options, context });
+        return res.nodes;
+    }
+    /**
+     * findInContextByType with the search on the hub (searchOnHub).
+     * @param {SpinalContext} context Context to use for the search
+     * @param {string} nodeType Type of node to find in children
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    findInContextByTypeOnHub(context, nodeType) {
+        return this.findInContextOnHub(context, { types: nodeType });
+    }
+    /**
+     * findOneInContext with the search on the hub (searchOnHub): the first node of the walk in the context that
+     * matches the query.
+     * @param {SpinalContext} context Context to use for the search
+     * @param {SpinalHubQuery} query types, id, name, info
+     * @returns {Promise<SpinalNode<any> | undefined>} The node, or undefined
+     */
+    async findOneInContextOnHub(context, query) {
+        const nodes = await this.findInContextOnHub(context, query, { limit: 1 });
+        return nodes[0];
+    }
+    /**
+     * The node of this info.id under this node (this node included), searched on the hub (searchOnHub): the first one
+     * of the walk. For the nodes not loaded yet (the graph service's getNodeAsync).
+     * @param {string} id info.id of the node
+     * @param {RelationSearch} [relationNames=[]] relation names to follow; [] all
+     * @returns {Promise<SpinalNode<any> | undefined>} The node, or undefined
+     */
+    async findByIdOnHub(id, relationNames = []) {
+        if (typeof id !== 'string')
+            throw new TypeError('id must be a string');
+        const nodes = await this.findOnHub(relationNames, { id });
+        return nodes[0];
+    }
+    /**
+     * browseAndClassifyByType with the search on the hub (searchOnHub).
+     * @param {string|string[]} relationNames relation names to follow
+     * @return {*}  {Promise<{ types: string[]; data: { [type: string]: SpinalNode<any>[] } }>}
+     */
+    async browseAndClassifyByTypeOnHub(relationNames) {
+        return (0, HubSearch_1.classifyByType)(await this.findOnHub(relationNames));
+    }
+    /**
+     * browseAndClassifyByTypeInContext with the search on the hub (searchOnHub).
+     * @param {SpinalContext} context Context to use for the search
+     * @return {*}  {Promise<{ types: string[]; data: { [type: string]: SpinalNode<any>[] } }>}
+     */
+    async browseAndClassifyByTypeInContextOnHub(context) {
+        return (0, HubSearch_1.classifyByType)(await this.findInContextOnHub(context));
+    }
+    /** the client walk of searchOnHub: find / findInContext with the predicate of the query */
+    async _walkForHubSearch(search, names) {
+        var _a;
+        const predicate = (0, HubSearch_1.hubQueryPredicate)(search);
+        // the hub stops at the first node of the id
+        const max = search.id !== undefined ? 1 : (_a = search.limit) !== null && _a !== void 0 ? _a : Infinity;
+        const found = [];
+        const nodes = search.context
+            ? this.visitChildrenInContext(search.context)
+            : this.visitChildren(names);
+        for await (const node of nodes) {
+            if (predicate(node)) {
+                found.push(node);
+                if (found.length >= max)
+                    break;
+            }
+        }
+        return found;
     }
     /**
      * Recursively applies a function to all the children nodes.

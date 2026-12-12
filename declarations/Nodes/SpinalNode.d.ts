@@ -10,6 +10,7 @@ import { SpinalMap } from '../SpinalMap';
 import { SpinalNodePointer } from '../SpinalNodePointer';
 import { SpinalSet } from '../SpinalSet';
 import { SpinalContext } from './SpinalContext';
+import type { SpinalHubQuery, SpinalHubSearch, SpinalHubSearchOptions, SpinalHubSearchResult } from '../HubSearch';
 import type { IGetChildrenGenOpt, IGetChildrenOpt } from '../interfaces/IGetChildrenOpt';
 export declare const DEFAULT_FIND_PREDICATE: SpinalNodeFindPredicateFunc;
 /**
@@ -398,6 +399,97 @@ declare class SpinalNode<T extends Model = any> extends Model {
             [type: string]: SpinalNode<any>[];
         };
     }>;
+    /**
+     * Searches the nodes under this node in the memory of the hub (graph search: SpinalHub 4.6.6 alpha or later with
+     * graph-search and spinal-core-connectorjs 2.8.0), then loads only the nodes found. Gives the nodes the client walk
+     * of find / findInContext gives for the same filters, in the same order (breadth first, this node first when it
+     * matches), without loading the nodes on the way.
+     *
+     * When the hub cannot answer, the client walks the graph as find / findInContext do (unless fallback is false), and
+     * the result says why: a hub or a connector without graph search ('unsupported', 'connector', 'no-connection'),
+     * this node or the context not on the hub yet ('unknown'), this node not loaded by this connection ('refused'), the
+     * hub's budget or its 100,000 nodes per search reached before the end ('budget'), a RegExp relation name
+     * ('regexp'), more than 4 info keys ('query').
+     *
+     * The hub searches what it has: changes of this program not yet sent to the hub are not seen (the client walk sees
+     * them). A node the hub found and freed before its load is left out.
+     * @param {SpinalHubSearch} [search={}] filters (types, id, name, info), context or relations, limit, fallback
+     * @returns {Promise<SpinalHubSearchResult>} the nodes, and whether the hub searched
+     * @throws {TypeError} If the search is malformed
+     */
+    searchOnHub(search?: SpinalHubSearch): Promise<SpinalHubSearchResult>;
+    /**
+     * find with the search on the hub (searchOnHub): the nodes under this node, following relationNames, that match
+     * the query, in the order of find.
+     * @param {RelationSearch} [relationNames=[]] relation names to follow, exact; [] all. A RegExp: the client walk
+     * @param {SpinalHubQuery} [query={}] types, id, name, info
+     * @param {SpinalHubSearchOptions} [options={}] limit, fallback
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    findOnHub(relationNames?: RelationSearch, query?: SpinalHubQuery, options?: SpinalHubSearchOptions): Promise<SpinalNode<any>[]>;
+    /**
+     * findByType with the search on the hub (searchOnHub).
+     * @param {string|string[]} relationNames relation names to follow
+     * @param {string} nodeType Type of node to find in children
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    findByTypeOnHub(relationNames: string | string[], nodeType: string): Promise<SpinalNode<any>[]>;
+    /**
+     * findInContext with the search on the hub (searchOnHub): the nodes under this node in the context that match the
+     * query, in the order of findInContext.
+     * @param {SpinalContext} context Context to use for the search
+     * @param {SpinalHubQuery} [query={}] types, id, name, info
+     * @param {SpinalHubSearchOptions} [options={}] limit, fallback
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    findInContextOnHub(context: SpinalContext<any>, query?: SpinalHubQuery, options?: SpinalHubSearchOptions): Promise<SpinalNode<any>[]>;
+    /**
+     * findInContextByType with the search on the hub (searchOnHub).
+     * @param {SpinalContext} context Context to use for the search
+     * @param {string} nodeType Type of node to find in children
+     * @returns {Promise<SpinalNode<any>[]>} The nodes that were found
+     */
+    findInContextByTypeOnHub(context: SpinalContext<any>, nodeType: string): Promise<SpinalNode<any>[]>;
+    /**
+     * findOneInContext with the search on the hub (searchOnHub): the first node of the walk in the context that
+     * matches the query.
+     * @param {SpinalContext} context Context to use for the search
+     * @param {SpinalHubQuery} query types, id, name, info
+     * @returns {Promise<SpinalNode<any> | undefined>} The node, or undefined
+     */
+    findOneInContextOnHub(context: SpinalContext<any>, query: SpinalHubQuery): Promise<SpinalNode<any> | undefined>;
+    /**
+     * The node of this info.id under this node (this node included), searched on the hub (searchOnHub): the first one
+     * of the walk. For the nodes not loaded yet (the graph service's getNodeAsync).
+     * @param {string} id info.id of the node
+     * @param {RelationSearch} [relationNames=[]] relation names to follow; [] all
+     * @returns {Promise<SpinalNode<any> | undefined>} The node, or undefined
+     */
+    findByIdOnHub(id: string, relationNames?: RelationSearch): Promise<SpinalNode<any> | undefined>;
+    /**
+     * browseAndClassifyByType with the search on the hub (searchOnHub).
+     * @param {string|string[]} relationNames relation names to follow
+     * @return {*}  {Promise<{ types: string[]; data: { [type: string]: SpinalNode<any>[] } }>}
+     */
+    browseAndClassifyByTypeOnHub(relationNames: string | string[]): Promise<{
+        types: string[];
+        data: {
+            [type: string]: SpinalNode<any>[];
+        };
+    }>;
+    /**
+     * browseAndClassifyByTypeInContext with the search on the hub (searchOnHub).
+     * @param {SpinalContext} context Context to use for the search
+     * @return {*}  {Promise<{ types: string[]; data: { [type: string]: SpinalNode<any>[] } }>}
+     */
+    browseAndClassifyByTypeInContextOnHub(context: SpinalContext<any>): Promise<{
+        types: string[];
+        data: {
+            [type: string]: SpinalNode<any>[];
+        };
+    }>;
+    /** the client walk of searchOnHub: find / findInContext with the predicate of the query */
+    private _walkForHubSearch;
     /**
      * Recursively applies a function to all the children nodes.
      * @param {string|string[]} relationNames Array containing the relation names to follow
