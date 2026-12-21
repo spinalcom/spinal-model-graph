@@ -155,7 +155,8 @@ describe.skipIf(!BIN || !fs.existsSync(BIN))('graph search through the library, 
     const stored = await run(hub, 'store');
     expect(stored.nodes).toBeGreaterThan(200);
     const out = await run(hub, 'compare');
-    expect(out.version).toEqual([4, 6, 0]);
+    // SpinalHub 4.6.6 alpha or later
+    expect(out.version[0] * 1e6 + out.version[1] * 1e3 + out.version[2]).toBeGreaterThanOrEqual(4006006);
     expectSame(out);
     for (const r of out.results) {
       if (r.name === 'regexp') expect(r.hubSearches, r.name).toEqual([]);
@@ -169,7 +170,8 @@ describe.skipIf(!BIN || !fs.existsSync(BIN))('graph search through the library, 
     expect(rooms.modelsAfterHub - rooms.modelsBefore).toBeLessThan(rooms.modelsAfterClient - rooms.modelsBefore);
 
     // a user who is not an admin, on a twin of their own
-    await get(hub.port, '/get_new_account?e=smg@test&p=smg_pw123&cp=smg_pw123');
+    // since SpinalHub 4.3 an account is made with an admin's id and password
+    await get(hub.port, `/get_new_account?e=smg@test&p=smg_pw123&cp=smg_pw123&a=168&ap=${encodeURIComponent(hub.password)}`);
     const user = (await get(hub.port, '/get_user_id?u=smg@test&p=smg_pw123')).split(' ')[0];
     const env = { HUB_USER: user, TWIN_PATH: '/__users__/smg@test/twin' };
     await run(hub, 'store', env, 'smg_pw123');
