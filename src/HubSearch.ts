@@ -95,6 +95,62 @@ export interface SpinalHubSearchResult {
 /** the most nodes one search of the hub gives */
 export const HUB_SEARCH_MAX_LIMIT = 100000;
 
+/** the page of dataOnHub when no limit is given: the 200 items of a page of the API v2 */
+export const HUB_DATA_PAGE = 200;
+
+/**
+ * the data of each node found (SpinalHub docs/feature-graph-search.md, "Node query"), with the texts and the rules of
+ * the API v2 node reads of spinal-organ-api-server (getNodeData)
+ */
+export interface SpinalHubData {
+  /** info fields: true (all), false (none), 'staticId,name,metadata.unit' (dot paths); default
+   * 'staticId,name,type,color,icon,virtual,bimFileId,dbid' */
+  info?: boolean | string;
+  /** categorised attributes: true, false (default), 'Spatial/area,Technical' */
+  attributes?: boolean | string;
+  /** each attribute as { value, lastModification } */
+  attributesDate?: boolean;
+  /** element fields: true, false (default), dot paths */
+  element?: boolean | string;
+  /** parentDynamicId: the node the walk came from */
+  parent?: boolean;
+}
+
+export interface SpinalHubDataSearch extends SpinalHubQuery {
+  /** follow only the relations and the children in this context (as findInContext) */
+  context?: import('./Nodes/SpinalContext').SpinalContext<any>;
+  /** relation names to follow, exact; none: all. Not with context */
+  relations?: string | string[];
+  /** nodes at this depth (this node is 0) are matched but not walked further */
+  maxDepth?: number;
+  /** nodes nearer than this are walked, never matched: { minDepth: 1, maxDepth: 1 } the children of this node */
+  minDepth?: number;
+  /** what each item gives: true (the defaults) when not given */
+  data?: SpinalHubData | true;
+  /** the API v2 filter: { 'info.key' | 'attributes.category.label' | 'dynamicId': value or { eq, ne, gt, gte, lt,
+   * lte, exists } }, ANDed, or its JSON text */
+  filter?: { [field: string]: any } | string;
+  /** matches skipped (after the filters) */
+  offset?: number;
+  /** the page: at most this many items, HUB_DATA_PAGE (200) by default, 100,000 at most */
+  limit?: number;
+  /** walk on past the page to count every match (matched) */
+  count?: boolean;
+}
+
+export interface SpinalHubDataResult {
+  /** one item per node found ({ dynamicId, parentDynamicId?, info?, attributes?, element? }), in the order of the walk */
+  items: any[];
+  /** their server ids */
+  ids: number[];
+  /** the matches met: those skipped by offset included; all of them with count unless truncated */
+  matched: number;
+  /** the page is full, or the hub's budget stopped the walk: there may be more from offset + items.length */
+  truncated: boolean;
+  /** the nodes the hub walked */
+  visited: number;
+}
+
 /** the folding of the hub (GraphSearch.cpp fold): capitals of ASCII, Latin-1, Latin Extended-A, Greek, Cyrillic */
 export function foldName(s: string): string {
   let out = '';

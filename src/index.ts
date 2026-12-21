@@ -60,8 +60,11 @@ export { SpinalRelationRef } from './Relations/SpinalRelationRef';
 export { SpinalMap } from './SpinalMap';
 export { SpinalNodePointer } from './SpinalNodePointer';
 export { SpinalSet } from './SpinalSet';
-export { foldName, HUB_SEARCH_MAX_LIMIT } from './HubSearch';
+export { foldName, HUB_DATA_PAGE, HUB_SEARCH_MAX_LIMIT } from './HubSearch';
 export type {
+  SpinalHubData,
+  SpinalHubDataResult,
+  SpinalHubDataSearch,
   SpinalHubQuery,
   SpinalHubSearch,
   SpinalHubSearchOptions,

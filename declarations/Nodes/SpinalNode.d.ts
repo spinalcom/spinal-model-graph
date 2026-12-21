@@ -10,7 +10,7 @@ import { SpinalMap } from '../SpinalMap';
 import { SpinalNodePointer } from '../SpinalNodePointer';
 import { SpinalSet } from '../SpinalSet';
 import { SpinalContext } from './SpinalContext';
-import type { SpinalHubQuery, SpinalHubSearch, SpinalHubSearchOptions, SpinalHubSearchResult } from '../HubSearch';
+import type { SpinalHubDataResult, SpinalHubDataSearch, SpinalHubQuery, SpinalHubSearch, SpinalHubSearchOptions, SpinalHubSearchResult } from '../HubSearch';
 import type { IGetChildrenGenOpt, IGetChildrenOpt } from '../interfaces/IGetChildrenOpt';
 export declare const DEFAULT_FIND_PREDICATE: SpinalNodeFindPredicateFunc;
 /**
@@ -418,6 +418,21 @@ declare class SpinalNode<T extends Model = any> extends Model {
      * @throws {TypeError} If the search is malformed
      */
     searchOnHub(search?: SpinalHubSearch): Promise<SpinalHubSearchResult>;
+    /**
+     * The data of the nodes under this node that match the search, read by the hub (node query: SpinalHub 4.6.6 alpha
+     * naming graph-search-data, spinal-core-connectorjs 2.8.0 review/node-query): one item per node, as the API v2 node
+     * reads of spinal-organ-api-server give it (info, categorised attributes, element, parentDynamicId), filtered and
+     * paged by the hub (filter, offset, limit). No node is loaded.
+     *
+     * No client walk: when the hub cannot answer, rejects with the connector's GraphSearchError ('unsupported' for a
+     * hub or a connector without node query, 'refused', 'unknown', 'bad-query' with the hub's reason, 'failed' when a
+     * node could not be read as the API reads it, 'timeout'); the caller keeps its own code for that case.
+     * @param {SpinalHubDataSearch} [search={}] filters (types, id, name, info, filter), context or relations, maxDepth,
+     * minDepth, data, offset, limit (200 by default), count
+     * @returns {Promise<SpinalHubDataResult>} the items, their ids, the matches met, truncated, visited
+     * @throws {TypeError} If the search is malformed
+     */
+    dataOnHub(search?: SpinalHubDataSearch): Promise<SpinalHubDataResult>;
     /**
      * find with the search on the hub (searchOnHub): the nodes under this node, following relationNames, that match
      * the query, in the order of find.

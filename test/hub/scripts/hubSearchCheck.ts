@@ -167,6 +167,20 @@ const QUERIES: { [name: string]: Query } = {
       client: async () => ids(await room.find([])),
     };
   },
+  // the items of the rooms answered by the hub (node query, graph-search-data): their dynamicId, nothing loaded; on a
+  // hub without it, the client walk (dataOnHub does not walk on the client itself)
+  dataOnHub: async ({ spatial }) => ({
+    hub: async () => {
+      try {
+        const res = await spatial.dataOnHub({ context: spatial, types: 'geographicRoom', data: { info: 'name' }, limit: 100000 });
+        return res.items.map((item: any) => item.dynamicId);
+      } catch (e: any) {
+        if (e.code !== 'unsupported') throw e;
+        return ids(await spatial.findInContextByType(spatial, 'geographicRoom'));
+      }
+    },
+    client: async () => ids(await spatial.findInContextByType(spatial, 'geographicRoom')),
+  }),
 };
 
 function connect() {

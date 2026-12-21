@@ -23,7 +23,7 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.HUB_SEARCH_MAX_LIMIT = void 0;
+exports.HUB_DATA_PAGE = exports.HUB_SEARCH_MAX_LIMIT = void 0;
 exports.foldName = foldName;
 exports.checkHubQuery = checkHubQuery;
 exports.hubQueryPredicate = hubQueryPredicate;
@@ -37,6 +37,8 @@ exports.classifyByType = classifyByType;
 const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
 /** the most nodes one search of the hub gives */
 exports.HUB_SEARCH_MAX_LIMIT = 100000;
+/** the page of dataOnHub when no limit is given: the 200 items of a page of the API v2 */
+exports.HUB_DATA_PAGE = 200;
 /** the folding of the hub (GraphSearch.cpp fold): capitals of ASCII, Latin-1, Latin Extended-A, Greek, Cyrillic */
 function foldName(s) {
     let out = '';

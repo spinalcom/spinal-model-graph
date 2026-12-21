@@ -923,6 +923,68 @@ class SpinalNode extends spinal_core_connectorjs_1.Model {
         };
     }
     /**
+     * The data of the nodes under this node that match the search, read by the hub (node query: SpinalHub 4.6.6 alpha
+     * naming graph-search-data, spinal-core-connectorjs 2.8.0 review/node-query): one item per node, as the API v2 node
+     * reads of spinal-organ-api-server give it (info, categorised attributes, element, parentDynamicId), filtered and
+     * paged by the hub (filter, offset, limit). No node is loaded.
+     *
+     * No client walk: when the hub cannot answer, rejects with the connector's GraphSearchError ('unsupported' for a
+     * hub or a connector without node query, 'refused', 'unknown', 'bad-query' with the hub's reason, 'failed' when a
+     * node could not be read as the API reads it, 'timeout'); the caller keeps its own code for that case.
+     * @param {SpinalHubDataSearch} [search={}] filters (types, id, name, info, filter), context or relations, maxDepth,
+     * minDepth, data, offset, limit (200 by default), count
+     * @returns {Promise<SpinalHubDataResult>} the items, their ids, the matches met, truncated, visited
+     * @throws {TypeError} If the search is malformed
+     */
+    async dataOnHub(search = {}) {
+        (0, HubSearch_1.checkHubQuery)(search);
+        const { context } = search;
+        if (context !== undefined && !(context instanceof SpinalContext_1.SpinalContext)) {
+            throw new TypeError('context must be a SpinalContext');
+        }
+        const names = search.relations === undefined
+            ? []
+            : Array.isArray(search.relations)
+                ? search.relations
+                : [search.relations];
+        if (names.some((name) => typeof name !== 'string')) {
+            throw new TypeError('dataOnHub: relation names are strings');
+        }
+        if (context !== undefined && names.length > 0) {
+            throw new TypeError('dataOnHub: give a context or relations, not both');
+        }
+        const limit = search.limit === undefined ? HubSearch_1.HUB_DATA_PAGE : search.limit;
+        if (!Number.isInteger(limit) || limit < 1 || limit > HubSearch_1.HUB_SEARCH_MAX_LIMIT) {
+            throw new TypeError('limit must be an integer from 1 to 100000');
+        }
+        if (search.offset !== undefined &&
+            (!Number.isSafeInteger(search.offset) || search.offset < 0)) {
+            throw new TypeError('offset must be a non-negative safe integer');
+        }
+        const fs = (0, HubSearch_1.hubSearchConnection)();
+        if (fs === undefined)
+            throw (0, HubSearch_1.hubSearchError)('no-connection');
+        if (fs === null)
+            throw (0, HubSearch_1.hubSearchError)('connector');
+        const wire = { limit, data: search.data === undefined ? true : search.data };
+        for (const key of ['types', 'id', 'name', 'info', 'maxDepth', 'minDepth', 'filter', 'offset', 'count']) {
+            if (search[key] !== undefined)
+                wire[key] = search[key];
+        }
+        if (context !== undefined)
+            wire.context = context;
+        if (names.length > 0)
+            wire.relations = names;
+        const res = await fs.find_nodes(this, wire);
+        return {
+            items: res.items || [],
+            ids: res.ids,
+            matched: res.matched === undefined ? res.ids.length : res.matched,
+            truncated: res.truncated,
+            visited: res.visited,
+        };
+    }
+    /**
      * find with the search on the hub (searchOnHub): the nodes under this node, following relationNames, that match
      * the query, in the order of find.
      * @param {RelationSearch} [relationNames=[]] relation names to follow, exact; [] all. A RegExp: the client walk
