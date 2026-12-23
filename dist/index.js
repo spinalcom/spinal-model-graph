@@ -22,42 +22,29 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.HUB_SEARCH_MAX_LIMIT = exports.HUB_DATA_PAGE = exports.foldName = exports.SpinalSet = exports.SpinalNodePointer = exports.SpinalMap = exports.SpinalRelationRef = exports.SpinalRelationLstPtrLst = exports.SpinalRelationPtrLst = exports.SpinalRelationLstPtr = exports.SPINAL_RELATION_TYPE = exports.SPINAL_RELATION_LST_PTR_LST_TYPE = exports.SPINAL_RELATION_PTR_LST_TYPE = exports.SPINAL_RELATION_LST_PTR_TYPE = exports.SpinalRelationFactory = exports.SpinalNode = exports.DEFAULT_FIND_PREDICATE = exports.SpinalGraph = exports.SpinalContext = exports.REMOVE_CHILD_EVENT = exports.REMOVE_CHILDREN_EVENT = exports.ADD_CHILD_IN_CONTEXT_EVENT = exports.ADD_CHILD_EVENT = void 0;
-var constants_1 = require("./constants");
-Object.defineProperty(exports, "ADD_CHILD_EVENT", { enumerable: true, get: function () { return constants_1.ADD_CHILD_EVENT; } });
-Object.defineProperty(exports, "ADD_CHILD_IN_CONTEXT_EVENT", { enumerable: true, get: function () { return constants_1.ADD_CHILD_IN_CONTEXT_EVENT; } });
-Object.defineProperty(exports, "REMOVE_CHILDREN_EVENT", { enumerable: true, get: function () { return constants_1.REMOVE_CHILDREN_EVENT; } });
-Object.defineProperty(exports, "REMOVE_CHILD_EVENT", { enumerable: true, get: function () { return constants_1.REMOVE_CHILD_EVENT; } });
-var SpinalContext_1 = require("./Nodes/SpinalContext");
-Object.defineProperty(exports, "SpinalContext", { enumerable: true, get: function () { return SpinalContext_1.SpinalContext; } });
-var SpinalGraph_1 = require("./Nodes/SpinalGraph");
-Object.defineProperty(exports, "SpinalGraph", { enumerable: true, get: function () { return SpinalGraph_1.SpinalGraph; } });
-var SpinalNode_1 = require("./Nodes/SpinalNode");
-Object.defineProperty(exports, "DEFAULT_FIND_PREDICATE", { enumerable: true, get: function () { return SpinalNode_1.DEFAULT_FIND_PREDICATE; } });
-Object.defineProperty(exports, "SpinalNode", { enumerable: true, get: function () { return SpinalNode_1.SpinalNode; } });
-var SpinalRelationFactory_1 = require("./Relations/SpinalRelationFactory");
-Object.defineProperty(exports, "SpinalRelationFactory", { enumerable: true, get: function () { return SpinalRelationFactory_1.SpinalRelationFactory; } });
-Object.defineProperty(exports, "SPINAL_RELATION_LST_PTR_TYPE", { enumerable: true, get: function () { return SpinalRelationFactory_1.SPINAL_RELATION_LST_PTR_TYPE; } });
-Object.defineProperty(exports, "SPINAL_RELATION_PTR_LST_TYPE", { enumerable: true, get: function () { return SpinalRelationFactory_1.SPINAL_RELATION_PTR_LST_TYPE; } });
-Object.defineProperty(exports, "SPINAL_RELATION_LST_PTR_LST_TYPE", { enumerable: true, get: function () { return SpinalRelationFactory_1.SPINAL_RELATION_LST_PTR_LST_TYPE; } });
-Object.defineProperty(exports, "SPINAL_RELATION_TYPE", { enumerable: true, get: function () { return SpinalRelationFactory_1.SPINAL_RELATION_TYPE; } });
-var SpinalRelationLstPtr_1 = require("./Relations/SpinalRelationLstPtr");
-Object.defineProperty(exports, "SpinalRelationLstPtr", { enumerable: true, get: function () { return SpinalRelationLstPtr_1.SpinalRelationLstPtr; } });
-var SpinalRelationPtrLst_1 = require("./Relations/SpinalRelationPtrLst");
-Object.defineProperty(exports, "SpinalRelationPtrLst", { enumerable: true, get: function () { return SpinalRelationPtrLst_1.SpinalRelationPtrLst; } });
-var SpinalRelationLstPtrLst_1 = require("./Relations/SpinalRelationLstPtrLst");
-Object.defineProperty(exports, "SpinalRelationLstPtrLst", { enumerable: true, get: function () { return SpinalRelationLstPtrLst_1.SpinalRelationLstPtrLst; } });
-var SpinalRelationRef_1 = require("./Relations/SpinalRelationRef");
-Object.defineProperty(exports, "SpinalRelationRef", { enumerable: true, get: function () { return SpinalRelationRef_1.SpinalRelationRef; } });
-var SpinalMap_1 = require("./SpinalMap");
-Object.defineProperty(exports, "SpinalMap", { enumerable: true, get: function () { return SpinalMap_1.SpinalMap; } });
-var SpinalNodePointer_1 = require("./SpinalNodePointer");
-Object.defineProperty(exports, "SpinalNodePointer", { enumerable: true, get: function () { return SpinalNodePointer_1.SpinalNodePointer; } });
-var SpinalSet_1 = require("./SpinalSet");
-Object.defineProperty(exports, "SpinalSet", { enumerable: true, get: function () { return SpinalSet_1.SpinalSet; } });
-var HubSearch_1 = require("./HubSearch");
-Object.defineProperty(exports, "foldName", { enumerable: true, get: function () { return HubSearch_1.foldName; } });
-Object.defineProperty(exports, "HUB_DATA_PAGE", { enumerable: true, get: function () { return HubSearch_1.HUB_DATA_PAGE; } });
-Object.defineProperty(exports, "HUB_SEARCH_MAX_LIMIT", { enumerable: true, get: function () { return HubSearch_1.HUB_SEARCH_MAX_LIMIT; } });
+// spinal-model-graph, alpha line: a thin package. The classes (SpinalNode, SpinalContext, SpinalGraph, the relations,
+// SpinalMap, SpinalSet, SpinalNodePointer...) live in spinal-core-connectorjs behind its entry point model-graph,
+// where they work on both layouts of a hub: a hub that keeps a node as a model with attributes (every hub before
+// SpinalHub 4.7.0, and a 4.7.0 hub that was not converted), and a converted hub that keeps a node as one model of
+// its own. This package gives them under the names programs import today.
+const model_graph_1 = require("spinal-core-connectorjs/model-graph");
+const spinal_env_viewer_plugin_event_emitter_1 = require("spinal-env-viewer-plugin-event-emitter");
+// the events of the nodes (info.activeEventSender) go to the emitter they always went to
+(0, model_graph_1.setEventEmitter)(spinal_env_viewer_plugin_event_emitter_1.spinalEventEmitter);
+__exportStar(require("spinal-core-connectorjs/model-graph"), exports);
 //# sourceMappingURL=index.js.map

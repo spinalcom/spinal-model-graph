@@ -35,6 +35,7 @@ import {
 } from '../../src';
 import { FileSystem, Model } from 'spinal-core-connectorjs';
 import { describe, it, expect } from 'vitest';
+import { LAYOUT } from '../setup/layout';
 import { spinalEventEmitter } from 'spinal-env-viewer-plugin-event-emitter';
 
 const DEFAULT_SPINAL_NODE_NAME = 'undefined';
@@ -2638,7 +2639,10 @@ describe('SpinalNode', () => {
           )
         );
         const relation = node._getRelation(DEFAULT_RELATION_NAME);
-        expect(relation?.getType()).toBe(SPINAL_RELATION_LST_PTR_LST_TYPE);
+        // on the native layout there is no upgrade to LstPtrLst: the relation stays a PtrLst
+        expect(relation?.getType()).toBe(
+          LAYOUT === 'native' ? SPINAL_RELATION_PTR_LST_TYPE : SPINAL_RELATION_LST_PTR_LST_TYPE
+        );
         const childrenInRelation = await node.getChildren(
           DEFAULT_RELATION_NAME
         );

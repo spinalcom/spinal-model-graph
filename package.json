@@ -1,7 +1,7 @@
 {
   "name": "spinal-model-graph",
-  "version": "3.1.0",
-  "description": "The spinal graph is a data structure",
+  "version": "4.0.0",
+  "description": "The spinal graph is a data structure (alpha line: a thin package over spinal-core-connectorjs/model-graph)",
   "main": "dist/index.js",
   "types": "declarations/index.d.ts",
   "scripts": {
@@ -13,7 +13,8 @@
     "build": "rm -rf declarations dist && tsc",
     "dev": "rm -rf declarations dist && tsc -w",
     "docs": "rm -rf docs && typedoc --excludeExternals --readme README.md src",
-    "prepare-push": "npm run build && npm run docs"
+    "prepare-push": "npm run build && npm run docs",
+    "test:native": "GRAPH_LAYOUT=native vitest run"
   },
   "author": "SpinalCom",
   "license": "SpinalCom Free Software License Agreement",
@@ -34,9 +35,7 @@
   },
   "homepage": "https://github.com/spinalcom/spinal-model-graph#readme",
   "dependencies": {
-    "@types/lodash": "^4.17.28",
-    "lodash": "^4.18.1",
-    "spinal-core-connectorjs": "git+https://github.com/spinalcom/spinal-core-connectorjs.git",
+    "spinal-core-connectorjs": "git+https://github.com/spinalcom/spinal-core-connectorjs.git#alpha",
     "spinal-env-viewer-plugin-event-emitter": "git+https://github.com/spinalcom/spinal-env-viewer-plugin-event-emitter.git"
   },
   "devDependencies": {

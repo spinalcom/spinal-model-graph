@@ -22,13 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { Model } from 'spinal-core-connectorjs';
-
-/**
- * @type SpinalMapForEachFunc
- * @template T
- */
-export type SpinalMapForEachFunc<T extends Model> = (
-  value: T,
-  key: string
-) => void;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalMapForEachFunc';

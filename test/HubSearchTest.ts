@@ -31,6 +31,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { foldName, HUB_SEARCH_MAX_LIMIT, SpinalNode } from '../src';
 import { hubQueryPredicate } from '../src/HubSearch';
 import { buildTwin } from './hub/scripts/twin';
+import { WITH_HUB } from './setup/layout';
 
 const names = (nodes: (SpinalNode | undefined)[]) => nodes.map((n) => n && n.getName().get());
 
@@ -118,7 +119,8 @@ describe('graph search on the hub: the query', () => {
 });
 
 describe('graph search on the hub: the client walk when there is no hub', () => {
-  it('gives what the methods without OnHub give', async () => {
+  // (these two assume there is no connection: a run with a hub has one)
+  it.skipIf(WITH_HUB)('gives what the methods without OnHub give', async () => {
     const { graph, spatial, network } = await buildTwin();
     const res = await spatial.searchOnHub({ context: spatial, types: 'geographicRoom' });
     expect(res.onHub).toBe(false);
@@ -146,7 +148,7 @@ describe('graph search on the hub: the client walk when there is no hub', () => 
     );
   });
 
-  it('rejects instead with fallback false', async () => {
+  it.skipIf(WITH_HUB)('rejects instead with fallback false', async () => {
     const { graph } = await buildTwin();
     await expect(graph.findOnHub([], {}, { fallback: false })).rejects.toMatchObject({
       name: 'GraphSearchError',

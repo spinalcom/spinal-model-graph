@@ -1,12 +1,1 @@
-import type { Model, Str, Val } from 'spinal-core-connectorjs';
-/**
- * @interface SpinalNodeInfoModel
- * @extends {Model}
- */
-export interface SpinalNodeInfoModel extends Model {
-    id: Str;
-    name: Str;
-    type: Str;
-    directModificationDate: Val;
-    indirectModificationDate: Val;
-}
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalNodeInfoModel';

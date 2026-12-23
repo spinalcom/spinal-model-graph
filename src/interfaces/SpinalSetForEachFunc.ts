@@ -22,7 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-/**
- * @type SpinalSetForEachFunc
- */
-export type SpinalSetForEachFunc = (value: string, index?: number) => void;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalSetForEachFunc';

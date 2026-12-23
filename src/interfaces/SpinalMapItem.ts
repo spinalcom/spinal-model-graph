@@ -22,6 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { Model } from 'spinal-core-connectorjs';
-
-export type SpinalMapItem<T extends Model> = [key: string, item: T];
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalMapItem';

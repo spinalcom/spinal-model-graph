@@ -22,29 +22,21 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.REMOVE_CHILDREN_EVENT = exports.REMOVE_CHILD_EVENT = exports.ADD_CHILD_IN_CONTEXT_EVENT = exports.ADD_CHILD_EVENT = exports.SPINAL_RELATION_THAT_CAN_UPGRADE = exports.LST_PTR_LST_UPGRADE_SIZE = exports.LST_PTR_LST_COMPACT_TRIGGER = exports.LST_PTR_LST_SIZE = exports.HAS_CONTEXT_RELATION_NAME = exports.RELATION_TYPE_LIST = exports.SPINAL_RELATION_LST_PTR_LST_TYPE = exports.SPINAL_RELATION_PTR_LST_TYPE = exports.SPINAL_RELATION_LST_PTR_TYPE = exports.SPINAL_RELATION_TYPE = void 0;
-exports.SPINAL_RELATION_TYPE = 'Ref';
-exports.SPINAL_RELATION_LST_PTR_TYPE = 'LstPtr';
-exports.SPINAL_RELATION_PTR_LST_TYPE = 'PtrLst';
-exports.SPINAL_RELATION_LST_PTR_LST_TYPE = 'LstPtrLst';
-exports.RELATION_TYPE_LIST = [
-    exports.SPINAL_RELATION_TYPE,
-    exports.SPINAL_RELATION_LST_PTR_TYPE,
-    exports.SPINAL_RELATION_PTR_LST_TYPE,
-    exports.SPINAL_RELATION_LST_PTR_LST_TYPE,
-];
-exports.HAS_CONTEXT_RELATION_NAME = 'hasContext';
-exports.LST_PTR_LST_SIZE = 200;
-exports.LST_PTR_LST_COMPACT_TRIGGER = Math.floor(exports.LST_PTR_LST_SIZE * 0.66);
-exports.LST_PTR_LST_UPGRADE_SIZE = exports.LST_PTR_LST_SIZE;
-exports.SPINAL_RELATION_THAT_CAN_UPGRADE = [
-    exports.SPINAL_RELATION_LST_PTR_TYPE,
-    exports.SPINAL_RELATION_PTR_LST_TYPE,
-];
-// EVENT RELATION
-exports.ADD_CHILD_EVENT = 'addChild';
-exports.ADD_CHILD_IN_CONTEXT_EVENT = 'addChildInContext';
-exports.REMOVE_CHILD_EVENT = 'removeChild';
-exports.REMOVE_CHILDREN_EVENT = 'removeChildren';
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+__exportStar(require("spinal-core-connectorjs/dist/model-graph/constants"), exports);
 //# sourceMappingURL=constants.js.map

@@ -22,51 +22,16 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-export {
-  ADD_CHILD_EVENT,
-  ADD_CHILD_IN_CONTEXT_EVENT,
-  REMOVE_CHILDREN_EVENT,
-  REMOVE_CHILD_EVENT,
-} from './constants';
-export type { AnySpinalRelation } from './interfaces/AnySpinalRelation';
-export type { ArrayPairStringAny } from './interfaces/ArrayPairStringAny';
-export type { EventData } from './interfaces/EventData';
-export type { RelationSearch } from './interfaces/RelationSearch';
-export type { SpinalMapForEachFunc } from './interfaces/SpinalMapForEachFunc';
-export type { SpinalMapItem } from './interfaces/SpinalMapItem';
-export type { SpinalNodeFindOnePredicateFunc } from './interfaces/SpinalNodeFindOnePredicateFunc';
-export type { SpinalNodeFindPredicateFunc } from './interfaces/SpinalNodeFindPredicateFunc';
-export type { SpinalNodeForEachFunc } from './interfaces/SpinalNodeForEachFunc';
-export type { SpinalNodeInfoModel } from './interfaces/SpinalNodeInfoModel';
-export type { SpinalNodeMapFunc } from './interfaces/SpinalNodeMapFunc';
-export type { SpinalNodePointerInfoModel } from './interfaces/SpinalNodePointerInfoModel';
-export type { SpinalRelationPtrLstNodePointer } from './interfaces/SpinalRelationPtrLstNodePointer';
-export type { SpinalRelationPtrLstNodePointerInfoModel } from './interfaces/SpinalRelationPtrLstNodePointerInfoModel';
-export type { SpinalSetForEachFunc } from './interfaces/SpinalSetForEachFunc';
-export { SpinalContext } from './Nodes/SpinalContext';
-export { SpinalGraph } from './Nodes/SpinalGraph';
-export { DEFAULT_FIND_PREDICATE, SpinalNode } from './Nodes/SpinalNode';
-export {
-  SpinalRelationFactory,
-  SPINAL_RELATION_LST_PTR_TYPE,
-  SPINAL_RELATION_PTR_LST_TYPE,
-  SPINAL_RELATION_LST_PTR_LST_TYPE,
-  SPINAL_RELATION_TYPE,
-} from './Relations/SpinalRelationFactory';
-export { SpinalRelationLstPtr } from './Relations/SpinalRelationLstPtr';
-export { SpinalRelationPtrLst } from './Relations/SpinalRelationPtrLst';
-export { SpinalRelationLstPtrLst } from './Relations/SpinalRelationLstPtrLst';
-export { SpinalRelationRef } from './Relations/SpinalRelationRef';
-export { SpinalMap } from './SpinalMap';
-export { SpinalNodePointer } from './SpinalNodePointer';
-export { SpinalSet } from './SpinalSet';
-export { foldName, HUB_DATA_PAGE, HUB_SEARCH_MAX_LIMIT } from './HubSearch';
-export type {
-  SpinalHubData,
-  SpinalHubDataResult,
-  SpinalHubDataSearch,
-  SpinalHubQuery,
-  SpinalHubSearch,
-  SpinalHubSearchOptions,
-  SpinalHubSearchResult,
-} from './HubSearch';
+// spinal-model-graph, alpha line: a thin package. The classes (SpinalNode, SpinalContext, SpinalGraph, the relations,
+// SpinalMap, SpinalSet, SpinalNodePointer...) live in spinal-core-connectorjs behind its entry point model-graph,
+// where they work on both layouts of a hub: a hub that keeps a node as a model with attributes (every hub before
+// SpinalHub 4.7.0, and a 4.7.0 hub that was not converted), and a converted hub that keeps a node as one model of
+// its own. This package gives them under the names programs import today.
+
+import { setEventEmitter } from 'spinal-core-connectorjs/model-graph';
+import { spinalEventEmitter } from 'spinal-env-viewer-plugin-event-emitter';
+
+// the events of the nodes (info.activeEventSender) go to the emitter they always went to
+setEventEmitter(spinalEventEmitter);
+
+export * from 'spinal-core-connectorjs/model-graph';

@@ -22,6 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import { SpinalNode } from '../Nodes/SpinalNode';
-
-export type SpinalNodeForEachFunc = (node: SpinalNode<any>) => void;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalNodeForEachFunc';

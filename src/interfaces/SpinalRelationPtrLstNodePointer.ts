@@ -22,17 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { Lst } from 'spinal-core-connectorjs';
-import type { SpinalNode } from '../Nodes/SpinalNode';
-import type { SpinalNodePointer } from '../SpinalNodePointer';
-import type { SpinalRelationPtrLstNodePointerInfoModel } from './SpinalRelationPtrLstNodePointerInfoModel';
-
-/**
- * @interface SpinalRelationPtrLstNodePointer
- * @extends {SpinalNodePointer<Lst<SpinalNode<any>>>}
- */
-export interface SpinalRelationPtrLstNodePointer extends SpinalNodePointer<
-  Lst<SpinalNode>
-> {
-  info: SpinalRelationPtrLstNodePointerInfoModel;
-}
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalRelationPtrLstNodePointer';

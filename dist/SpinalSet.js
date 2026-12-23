@@ -22,112 +22,27 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SpinalSet = void 0;
-const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-/**
- * @class SpinalSet
- * @extends {Model}
- */
-class SpinalSet extends spinal_core_connectorjs_1.Model {
-    /**
-     * Constructor for the SpinalSet class.
-     * @param {(string[]|IterableIterator<string>)} [init] Array of values
-     * @throws {TypeError} If init is not iterable
-     * @throws {TypeError} If init[Symbol.iterator] doesn't return iterators
-     * @throws {TypeError} If the values of the iterators are not strings
-     */
-    constructor(init) {
-        super();
-        if (init !== undefined) {
-            for (const value of init) {
-                this.add(value);
-            }
-        }
-    }
-    /**
-     * Appends a new element with the given value to the set.
-     * @param {String} value Value to store in the set
-     * @throws {TypeError} If the value is not a string
-     */
-    add(value) {
-        if (typeof value !== 'string') {
-            throw new TypeError('The value must be a string');
-        }
-        this.mod_attr(value, 0);
-    }
-    /**
-     * Returns a boolean asserting whether the value is in the set or not.
-     * @param {string} value Value
-     * @returns {boolean} Return true if the value exists
-     * @throws {TypeError} If the value is not a string
-     */
-    has(value) {
-        if (typeof value !== 'string') {
-            throw new TypeError('The value must be a string');
-        }
-        return this.hasOwnProperty(value);
-    }
-    /**
-     * Returns an array that contains all the values of the set.
-     * @returns {string[]} Array containing all the values in the set
-     */
-    values() {
-        // a copy: the connector shares and freezes the names arrays, and replaces them on add/remove
-        return this._attribute_names.slice();
-    }
-    /**
-     * Deletes an element.
-     * @param {string} value Value to delete
-     * @throws {TypeError} If the value is not a string
-     * @throws {Error} If the value is not in the map
-     */
-    delete(value) {
-        if (!this.has(value)) {
-            throw Error("The value doesn't exist");
-        }
-        this.rem_attr(value);
-    }
-    /**
-     * Deletes all values in the set.
-     */
-    clear() {
-        for (const name of this._attribute_names.slice()) {
-            this.rem_attr(name);
-        }
-    }
-    /**
-     * Returns the number of values in the set.
-     * @returns {number} Number of values in the set
-     */
-    size() {
-        return this._attribute_names.length;
-    }
-    /**
-     * Applies a function to each of the values in the set.
-     * @param {SpinalSetForEachFunc} fun Funcion to apply
-     */
-    forEach(fun) {
-        if (typeof fun !== 'function') {
-            throw new TypeError('The callback must be a function');
-        }
-        const values = this.values();
-        for (let i = 0; i < this.size(); i += 1) {
-            fun(values[i], i);
-        }
-    }
-    /**
-     * Function to iterate over the set object.
-     * @returns {IterableIterator<string>}
-     */
-    *[Symbol.iterator]() {
-        const values = this._attribute_names;
-        for (const value of values) {
-            yield value;
-        }
-    }
-}
-exports.SpinalSet = SpinalSet;
-spinal_core_connectorjs_1.spinalCore.register_models([SpinalSet]);
-exports.default = SpinalSet;
+exports.default = void 0;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+__exportStar(require("spinal-core-connectorjs/dist/model-graph/SpinalSet"), exports);
+var SpinalSet_1 = require("spinal-core-connectorjs/dist/model-graph/SpinalSet");
+Object.defineProperty(exports, "default", { enumerable: true, get: function () { return __importDefault(SpinalSet_1).default; } });
 //# sourceMappingURL=SpinalSet.js.map

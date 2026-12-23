@@ -22,16 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { SpinalNode } from '../Nodes/SpinalNode';
-
-/**
- * A function that takes a node and returns a boolean.
- * @callback SpinalNodeFindPredicateFunc
- * @param {SpinalNode<any>} node
- * @param {() => void} [stopCallback] callback to stop the find
- * @returns {boolean}
- */
-export type SpinalNodeFindPredicateFunc = (
-  node: SpinalNode<any>,
-  stopCallback?: () => void
-) => boolean;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalNodeFindPredicateFunc';

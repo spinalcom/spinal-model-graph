@@ -1,2 +1,1 @@
-import { SpinalNode } from '../Nodes/SpinalNode';
-export type SpinalNodeForEachFunc = (node: SpinalNode<any>) => void;
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalNodeForEachFunc';

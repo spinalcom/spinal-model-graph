@@ -22,13 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { SpinalRelationLstPtr } from '../Relations/SpinalRelationLstPtr';
-import type { SpinalRelationLstPtrLst } from '../Relations/SpinalRelationLstPtrLst';
-import type { SpinalRelationPtrLst } from '../Relations/SpinalRelationPtrLst';
-import type { SpinalRelationRef } from '../Relations/SpinalRelationRef';
-
-export type AnySpinalRelation =
-  | SpinalRelationRef
-  | SpinalRelationLstPtr
-  | SpinalRelationPtrLst
-  | SpinalRelationLstPtrLst;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/AnySpinalRelation';

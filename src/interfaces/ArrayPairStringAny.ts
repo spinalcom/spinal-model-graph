@@ -22,4 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-export type ArrayPairStringAny = [string, any];
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/ArrayPairStringAny';

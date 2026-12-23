@@ -22,16 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { Model, Str, Val } from 'spinal-core-connectorjs';
-
-/**
- * @interface SpinalNodeInfoModel
- * @extends {Model}
- */
-export interface SpinalNodeInfoModel extends Model {
-  id: Str;
-  name: Str;
-  type: Str;
-  directModificationDate: Val;
-  indirectModificationDate: Val;
-}
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalNodeInfoModel';

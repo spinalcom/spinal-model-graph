@@ -4,6 +4,32 @@ The spinal graph is a data structure, using Spinalcom Model Definitions.
 
 doc/api : https://spinalcom.github.io/spinal-model-graph/
 
+## 4.0.0, alpha line: a thin package
+
+From 4.0.0 (branch `alpha`) the classes of this package live in spinal-core-connectorjs 2.10 (branch `alpha`), behind
+its entry point `spinal-core-connectorjs/model-graph`, where they work on both layouts of a hub: a hub that keeps a
+node as a model with attributes (every hub before SpinalHub 4.7.0, and a 4.7.0 hub that was not converted), and a
+converted hub that keeps a node as one model of its own. This package gives them again under the same names, with
+their types: `require('spinal-model-graph')` and the files of `dist/` (`spinal-model-graph/dist/Utilities`...) answer
+as before. What a program author must know is in the README of spinal-core-connectorjs, "The graph library on both
+layouts": on a hub that was not converted nothing changes; on a converted hub a relation has no type and no server
+id, and the children of a relation of more than 256 children are read by `getChildren` or by page.
+
+A program takes this line by naming the branch for the three packages, for itself and for the packages it depends on
+(`overrides` of npm 8.3 or later), so that one copy of each is installed:
+
+```json
+"overrides": {
+  "spinal-core-connectorjs": "git+https://github.com/spinalcom/spinal-core-connectorjs.git#alpha",
+  "spinal-model-graph": "git+https://github.com/spinalcom/spinal-model-graph.git#alpha",
+  "spinal-env-viewer-graph-service": "git+https://github.com/spinalcom/Spinal-Graph-Service.git#alpha"
+}
+```
+
+Tests: `npm test` runs the suite without a hub on the classic layout, as before; `npm run test:native` on the layout
+of a hub that keeps its nodes; with `GRAPH_HUB=1 SPINALHUB_BIN=/path/to/spinalhub` (and `GRAPH_LAYOUT=native` for a
+hub started with `--graph-native`) every node the tests make is stored on a real hub (`test/setup/hub.ts`).
+
 ## Searching on the hub (3.1.0)
 
 The `find…` methods walk the graph from the client: every node on the way is loaded, level by level. On a hub with

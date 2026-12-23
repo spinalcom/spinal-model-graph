@@ -22,178 +22,27 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SpinalRelationPtrLst = void 0;
-const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-const SpinalContext_1 = require("../Nodes/SpinalContext");
-const SpinalNode_1 = require("../Nodes/SpinalNode");
-const SpinalNodePointer_1 = require("../SpinalNodePointer");
-const BaseSpinalRelation_1 = require("./BaseSpinalRelation");
-const SpinalRelationFactory_1 = require("./SpinalRelationFactory");
-/**
- * Relation where the children are in Ptr to a Lst.
- * @class SpinalRelationPtrLst
- * @extends {BaseSpinalRelation}
- * @property {Str} name
- * @property {Str} id
- * @property {SpinalNodePointer<SpinalNode<any>>} parent
- * @property {SpinalMap<Val>} contextIds
- * @property {SpinalRelationPtrLstNodePointer} children
- */
-class SpinalRelationPtrLst extends BaseSpinalRelation_1.BaseSpinalRelation {
-    /**
-     * Constructor for the SpinalRelationPtrLst class.
-     * @param {SpinalNode} [parent] Parent of the relation
-     * @param {string} [name] Name of the relation
-     * @throws {TypeError} If the parent is not a node
-     * @throws {TypeError} If the name is not a string
-     */
-    constructor(parent, name) {
-        super(parent, name);
-        this._constructorName = 'SpinalRelationPtrLst';
-        if (spinal_core_connectorjs_1.FileSystem._sig_server === false)
-            return;
-        this.add_attr({
-            children: new SpinalNodePointer_1.SpinalNodePointer(new spinal_core_connectorjs_1.Lst()),
-        });
-        this.children.info.add_attr('ids', new spinal_core_connectorjs_1.Lst());
-    }
-    /**
-     * Retrieves all the ids of the children of the relation and return them inside an array.
-     * @returns {String[]} Array containing all the children ids of the relation
-     */
-    getChildrenIds() {
-        const idLst = this.children.info.ids;
-        const ids = [];
-        for (let i = 0; i < idLst.length; i += 1) {
-            ids.push(idLst[i].get());
-        }
-        return ids;
-    }
-    /**
-     * returns the number of children of the relation.
-     * @returns {number}
-     */
-    getNbChildren() {
-        return this.children.info.ids.length;
-    }
-    /**
-     * Return the children of the relation.
-     * @param {number} offset
-     * @param {boolean} reverse
-     * @param {SpinalContext} [context]
-     * @param {number} [counter=0]
-     * @return {*}  {AsyncGenerator<SpinalNode<any>, void, unknown>}
-     */
-    async *getChildrenGen(offset, reverse, context, counter = 0) {
-        if (context && !(context instanceof SpinalContext_1.SpinalContext)) {
-            throw new TypeError('context must be a SpinalContext');
-        }
-        const realOffset = Math.max(0, offset - counter);
-        if (realOffset >= this.getNbChildren()) {
-            return;
-        }
-        const childrenLst = await this.children.load();
-        if (reverse) {
-            let i = childrenLst.length - 1 - realOffset;
-            for (; i >= 0; i -= 1) {
-                const child = childrenLst[i];
-                if (context && !child.belongsToContext(context)) {
-                    continue;
-                }
-                yield child;
-            }
-        }
-        else {
-            let i = realOffset;
-            for (; i < childrenLst.length; i += 1) {
-                const child = childrenLst[i];
-                if (context && !child.belongsToContext(context)) {
-                    continue;
-                }
-                yield child;
-            }
-        }
-    }
-    /**
-     * Returns the type of the relation.
-     * @returns {string} Type of the relation
-     */
-    getType() {
-        return SpinalRelationFactory_1.SPINAL_RELATION_PTR_LST_TYPE;
-    }
-    /**
-     * Adds a child to the relation.
-     * @template T extends Model = Node Element Type
-     * @param {(T|SpinalNode<T>)} node Node or model to add
-     * @throws {TypeError} If the node is not a Model
-     * @throws {Error} If the node is already a child of the relation
-     * @returns {Promise<SpinalNode<T>>} Promise containing the node that was added
-     */
-    async addChild(node) {
-        let nodeCreate = node;
-        if (!(node instanceof spinal_core_connectorjs_1.Model)) {
-            throw new Error('Cannot add a child witch is not an instance of SpinalNode or Model.');
-        }
-        else if (!(node instanceof SpinalNode_1.SpinalNode)) {
-            nodeCreate = new SpinalNode_1.SpinalNode(undefined, undefined, node);
-        }
-        const tmpNodeCreate = nodeCreate;
-        if (this.getChildrenIds().indexOf(tmpNodeCreate.getId().get()) !== -1) {
-            throw new Error('Cannot add a child twice to the same relation.');
-        }
-        this.children.info.ids.push(tmpNodeCreate.getId());
-        const children = await this.children.load();
-        tmpNodeCreate._addParent(this);
-        children.push(tmpNodeCreate);
-        return tmpNodeCreate;
-    }
-    /**
-     * Removes a child from the relation.
-     * @param {SpinalNode<any>} node Child to remove
-     * @returns {Promise<void>} An empty promise
-     * @throws {Error} If the given node is not a child
-     */
-    async removeChild(node) {
-        const childrenLst = await this.children.load();
-        if (!childrenLst.contains(node)) {
-            throw Error('The node is not a child');
-        }
-        childrenLst.remove(node);
-        this.children.info.ids.remove(node.getId());
-        node._removeParent(this);
-    }
-    /**
-     * Removes children from the relation.
-     * @override
-     * @param {SpinalNode<any>[]} [nodes=[]] Childs to remove, if empty or missing all the children will be removed
-     * @returns {Promise<void>} An empty promise
-     * @throws {TypeError} If nodes is not an array or omitted
-     * @throws {Error} If one of the nodes is not a child
-     */
-    async removeChildren(nodes = []) {
-        if (!Array.isArray(nodes)) {
-            throw new TypeError('node must be an array');
-        }
-        const childrenLst = await this.children.load();
-        if (nodes.length === 0) {
-            for (let idx = 0; idx < childrenLst.length; idx++) {
-                childrenLst[idx]._removeParent(this);
-            }
-            childrenLst.clear();
-            this.children.info.ids.clear();
-            return;
-        }
-        for (const node of nodes) {
-            // const index: number = childrenLst.indexOf(node);
-            childrenLst.remove(node);
-            this.children.info.ids.remove(node.getId());
-            node._removeParent(this);
-        }
-    }
-}
-exports.SpinalRelationPtrLst = SpinalRelationPtrLst;
-SpinalRelationPtrLst._constructorName = 'SpinalRelationPtrLst';
-spinal_core_connectorjs_1.spinalCore.register_models(SpinalRelationPtrLst, 'SpinalRelationPtrLst');
-exports.default = SpinalRelationPtrLst;
+exports.default = void 0;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+__exportStar(require("spinal-core-connectorjs/dist/model-graph/Relations/SpinalRelationPtrLst"), exports);
+var SpinalRelationPtrLst_1 = require("spinal-core-connectorjs/dist/model-graph/Relations/SpinalRelationPtrLst");
+Object.defineProperty(exports, "default", { enumerable: true, get: function () { return __importDefault(SpinalRelationPtrLst_1).default; } });
 //# sourceMappingURL=SpinalRelationPtrLst.js.map

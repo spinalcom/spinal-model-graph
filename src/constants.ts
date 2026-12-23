@@ -22,29 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-export const SPINAL_RELATION_TYPE = 'Ref';
-export const SPINAL_RELATION_LST_PTR_TYPE = 'LstPtr';
-export const SPINAL_RELATION_PTR_LST_TYPE = 'PtrLst';
-export const SPINAL_RELATION_LST_PTR_LST_TYPE = 'LstPtrLst';
-
-export const RELATION_TYPE_LIST = [
-  SPINAL_RELATION_TYPE,
-  SPINAL_RELATION_LST_PTR_TYPE,
-  SPINAL_RELATION_PTR_LST_TYPE,
-  SPINAL_RELATION_LST_PTR_LST_TYPE,
-] as const;
-export const HAS_CONTEXT_RELATION_NAME = 'hasContext';
-
-export const LST_PTR_LST_SIZE = 200;
-export const LST_PTR_LST_COMPACT_TRIGGER = Math.floor(LST_PTR_LST_SIZE * 0.66);
-export const LST_PTR_LST_UPGRADE_SIZE = LST_PTR_LST_SIZE;
-export const SPINAL_RELATION_THAT_CAN_UPGRADE = [
-  SPINAL_RELATION_LST_PTR_TYPE,
-  SPINAL_RELATION_PTR_LST_TYPE,
-] as const;
-
-// EVENT RELATION
-export const ADD_CHILD_EVENT = 'addChild';
-export const ADD_CHILD_IN_CONTEXT_EVENT = 'addChildInContext';
-export const REMOVE_CHILD_EVENT = 'removeChild';
-export const REMOVE_CHILDREN_EVENT = 'removeChildren';
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/constants';

@@ -22,71 +22,27 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SpinalContext = void 0;
-const spinal_core_connectorjs_1 = require("spinal-core-connectorjs");
-const SpinalRelationFactory_1 = require("../Relations/SpinalRelationFactory");
-const Utilities_1 = require("../Utilities");
-const SpinalNode_1 = require("./SpinalNode");
-/**
- * A SpinalContext is the statring node of a part of the graph.
- * @class SpinalContext
- * @extends {SpinalNode<T>}
- * @template T
- */
-class SpinalContext extends SpinalNode_1.SpinalNode {
-    /**
-     * Constructor for the SpinalContext class.
-     * @param {String} [name="undefined"] Name of the context
-     * @param {String} [type="SpinalContext"] Type of the context, usually unused
-     * @param {SpinalNode | Model} [element] Element of the context
-     * @throws {TypeError} If the element is not a Model
-     */
-    constructor(name = 'undefined', type = 'SpinalContext', element) {
-        super(name, type, element);
-        if (spinal_core_connectorjs_1.FileSystem._sig_server === false)
-            return;
-        this.info.id.set((0, Utilities_1.guid)());
-    }
-    /**
-     * Adds a child with a SpinalRelationLstPtrType.
-     * @override
-     * @param {SpinalNode | Model} child Node to add as child
-     * @param {String} relationName Name of the relation
-     * @param {String} [_relationType=SPINAL_RELATION_PTR_LST_TYPE]
-     * This parameter is here only to properly override the parent method
-     * @returns {Promise<SpinalNode>} The child node in a promise
-     * @throws {TypeError} If the child is not a model
-     * @throws {TypeError} If the relation name is not a string
-     */
-    addChild(child, relationName, _relationType = SpinalRelationFactory_1.SPINAL_RELATION_PTR_LST_TYPE) {
-        return super.addChild(child, relationName, SpinalRelationFactory_1.SPINAL_RELATION_PTR_LST_TYPE);
-    }
-    addChildInContext(child, relationName, relationTypeOrContext = SpinalRelationFactory_1.SPINAL_RELATION_PTR_LST_TYPE, context = this) {
-        return super.addChildInContext(child, relationName, relationTypeOrContext, context);
-    }
-    /**
-     * Return the children of the node that are registered in the context
-     * @override
-     * @param {SpinalContext} [context=this] Context to use for the search, this by default
-     * @returns {Promise<Array<SpinalNode>>} The children that were found
-     */
-    getChildrenInContext(context = this) {
-        return super.getChildrenInContext(context);
-    }
-    /**
-     * Checks if the current context belongs to the given context.
-     * @override
-     * @param {SpinalContext} context
-     * @return {*}  {boolean}
-     */
-    belongsToContext(context) {
-        if (this === context)
-            return true;
-        return super.belongsToContext(context);
-    }
-}
-exports.SpinalContext = SpinalContext;
-spinal_core_connectorjs_1.spinalCore.register_models([SpinalContext]);
-exports.default = SpinalContext;
+exports.default = void 0;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+__exportStar(require("spinal-core-connectorjs/dist/model-graph/Nodes/SpinalContext"), exports);
+var SpinalContext_1 = require("spinal-core-connectorjs/dist/model-graph/Nodes/SpinalContext");
+Object.defineProperty(exports, "default", { enumerable: true, get: function () { return __importDefault(SpinalContext_1).default; } });
 //# sourceMappingURL=SpinalContext.js.map

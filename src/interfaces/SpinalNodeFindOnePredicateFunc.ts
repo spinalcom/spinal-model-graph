@@ -22,12 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { SpinalNode } from '../Nodes/SpinalNode';
-
-/**
- * A function that takes a node and returns a boolean.
- * @callback SpinalNodeFindOnePredicateFunc
- * @param {SpinalNode<any>} node
- * @returns {boolean}
- */
-export type SpinalNodeFindOnePredicateFunc = (node: SpinalNode<any>) => boolean;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalNodeFindOnePredicateFunc';

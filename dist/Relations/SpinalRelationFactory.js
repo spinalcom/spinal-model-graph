@@ -22,84 +22,21 @@
  * with this file. If not, see
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __exportStar = (this && this.__exportStar) || function(m, exports) {
+    for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports, p)) __createBinding(exports, m, p);
+};
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SpinalRelationFactory = exports.RELATION_TYPE_LIST = exports.SPINAL_RELATION_LST_PTR_LST_TYPE = exports.SPINAL_RELATION_PTR_LST_TYPE = exports.SPINAL_RELATION_LST_PTR_TYPE = exports.SPINAL_RELATION_TYPE = void 0;
-const constants_1 = require("../constants");
-Object.defineProperty(exports, "RELATION_TYPE_LIST", { enumerable: true, get: function () { return constants_1.RELATION_TYPE_LIST; } });
-Object.defineProperty(exports, "SPINAL_RELATION_LST_PTR_TYPE", { enumerable: true, get: function () { return constants_1.SPINAL_RELATION_LST_PTR_TYPE; } });
-Object.defineProperty(exports, "SPINAL_RELATION_PTR_LST_TYPE", { enumerable: true, get: function () { return constants_1.SPINAL_RELATION_PTR_LST_TYPE; } });
-Object.defineProperty(exports, "SPINAL_RELATION_LST_PTR_LST_TYPE", { enumerable: true, get: function () { return constants_1.SPINAL_RELATION_LST_PTR_LST_TYPE; } });
-Object.defineProperty(exports, "SPINAL_RELATION_TYPE", { enumerable: true, get: function () { return constants_1.SPINAL_RELATION_TYPE; } });
-const SpinalRelationLstPtr_1 = require("./SpinalRelationLstPtr");
-const SpinalRelationPtrLst_1 = require("./SpinalRelationPtrLst");
-const SpinalRelationRef_1 = require("./SpinalRelationRef");
-const SpinalRelationLstPtrLst_1 = require("./SpinalRelationLstPtrLst");
-/**
- * Namespace for general relation functions.
- * @abstract
- */
-class SpinalRelationFactory {
-    /**
-     * Create a new relation of relationType with the relationName.
-     * @param {SpinalNode} parent Parent of the relation
-     * @param {string} relationName Name of the relation
-     * @param {string} relationType Type of the relation
-     * @returns {SpinalRelationRef | SpinalRelationLstPtr | SpinalRelationPtrLst | SpinalRelationLstPtrLst} A new SpinalRelation
-     */
-    static getNewRelation(parent, relationName, relationType) {
-        switch (relationType) {
-            case constants_1.SPINAL_RELATION_TYPE:
-                return new SpinalRelationRef_1.SpinalRelationRef(parent, relationName);
-            case constants_1.SPINAL_RELATION_LST_PTR_TYPE:
-                return new SpinalRelationLstPtr_1.SpinalRelationLstPtr(parent, relationName);
-            case constants_1.SPINAL_RELATION_LST_PTR_LST_TYPE:
-                return new SpinalRelationLstPtrLst_1.SpinalRelationLstPtrLst(parent, relationName);
-            case constants_1.SPINAL_RELATION_PTR_LST_TYPE:
-                return new SpinalRelationPtrLst_1.SpinalRelationPtrLst(parent, relationName);
-            default:
-                throw new Error('Unknown relationType');
-        }
-    }
-    /**
-     * @param {AnySpinalRelation} relation
-     * @return {*}  {(relation is (SpinalRelationLstPtr | SpinalRelationPtrLst) & boolean)}
-     */
-    static canUpgradeRelation(relation) {
-        const canUpgrade = constants_1.SPINAL_RELATION_THAT_CAN_UPGRADE.includes(relation.getType());
-        const hasEnoughChildren = relation.getNbChildren() >= constants_1.LST_PTR_LST_UPGRADE_SIZE;
-        return canUpgrade && hasEnoughChildren;
-    }
-    /**
-     * @param {(SpinalRelationLstPtr | SpinalRelationPtrLst)} relation
-     * @param {SpinalNode} nodeParent
-     * @return {*}  {Promise<SpinalRelationLstPtrLst>}
-     */
-    static async upgradeRelationToLstPtrLst(relation, nodeParent) {
-        if (!(relation instanceof SpinalRelationLstPtr_1.SpinalRelationLstPtr) &&
-            !(relation instanceof SpinalRelationPtrLst_1.SpinalRelationPtrLst)) {
-            throw new Error('Cannot upgrade this type of relation');
-        }
-        if (typeof relation.isInUpgradeProcess !== 'undefined') {
-            return relation.isInUpgradeProcess;
-        }
-        relation.isInUpgradeProcess =
-            SpinalRelationFactory._upgradeRelationToLstPtrLst(relation, nodeParent);
-        return relation.isInUpgradeProcess;
-    }
-    static async _upgradeRelationToLstPtrLst(relation, nodeParent) {
-        const newRelation = nodeParent._createRelation(relation.name.get(), constants_1.SPINAL_RELATION_LST_PTR_LST_TYPE);
-        for (const contextId of relation.getContextIds()) {
-            newRelation.addContextId(contextId);
-        }
-        const promiseArray = [];
-        // use getChildren an not getChidlrenGen because an interator may cause errors
-        for await (const child of relation.getChildrenGen(0, false)) {
-            promiseArray.push(newRelation.addChild(child));
-        }
-        promiseArray.push(relation.removeFromGraph());
-        await Promise.all(promiseArray);
-        return newRelation;
-    }
-}
-exports.SpinalRelationFactory = SpinalRelationFactory;
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+__exportStar(require("spinal-core-connectorjs/dist/model-graph/Relations/SpinalRelationFactory"), exports);
 //# sourceMappingURL=SpinalRelationFactory.js.map

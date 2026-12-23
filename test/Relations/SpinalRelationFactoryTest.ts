@@ -36,6 +36,7 @@ import {
   SpinalContext,
 } from '../../src';
 import { describe, it, expect } from 'vitest';
+import { LAYOUT } from '../setup/layout';
 
 const DEFAULT_NODE = new SpinalNode();
 const DEFAULT_RELATION_NAME = 'duh';
@@ -49,7 +50,13 @@ describe('SpinalRelationFactory', () => {
         SPINAL_RELATION_TYPE
       );
 
-      expect(rel instanceof SpinalRelationRef).toBeTruthy();
+      if (LAYOUT === 'native') {
+        // on the native layout a relation has no type: whatever the type asked, it is a PtrLst
+        expect(rel instanceof SpinalRelationPtrLst).toBeTruthy();
+        expect(rel.getType()).toBe(SPINAL_RELATION_PTR_LST_TYPE);
+      } else {
+        expect(rel instanceof SpinalRelationRef).toBeTruthy();
+      }
     });
 
     it('should return a SpinalRelationLstPtr', () => {
@@ -59,7 +66,13 @@ describe('SpinalRelationFactory', () => {
         SPINAL_RELATION_LST_PTR_TYPE
       );
 
-      expect(rel instanceof SpinalRelationLstPtr).toBeTruthy();
+      if (LAYOUT === 'native') {
+        // on the native layout a relation has no type: whatever the type asked, it is a PtrLst
+        expect(rel instanceof SpinalRelationPtrLst).toBeTruthy();
+        expect(rel.getType()).toBe(SPINAL_RELATION_PTR_LST_TYPE);
+      } else {
+        expect(rel instanceof SpinalRelationLstPtr).toBeTruthy();
+      }
     });
 
     it('should return a SpinalRelationPtrLst', () => {
@@ -91,7 +104,14 @@ describe('SpinalRelationFactory', () => {
 
       const upgradedRel = await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel, node);
 
-      expect(upgradedRel instanceof SpinalRelationLstPtrLst).toBeTruthy();
+      if (LAYOUT === 'native') {
+        // on the native layout there is no LstPtrLst: the relation is given back unchanged
+        expect(upgradedRel).toBe(rel);
+        expect(upgradedRel.getType()).toBe(SPINAL_RELATION_PTR_LST_TYPE);
+        expect(upgradedRel.getChildrenIds()).toEqual([node2.getId().get()]);
+      } else {
+        expect(upgradedRel instanceof SpinalRelationLstPtrLst).toBeTruthy();
+      }
     });
     it('should upgrade a SpinalRelationPtrLst to a SpinalRelationLstPtrLst', async () => {
       const node = new SpinalNode();
@@ -100,7 +120,14 @@ describe('SpinalRelationFactory', () => {
       const rel = node._getRelation(DEFAULT_RELATION_NAME);
 
       const upgradedRel = await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel, node);
-      expect(upgradedRel instanceof SpinalRelationLstPtrLst).toBeTruthy();
+      if (LAYOUT === 'native') {
+        // on the native layout there is no LstPtrLst: the relation is given back unchanged
+        expect(upgradedRel).toBe(rel);
+        expect(upgradedRel.getType()).toBe(SPINAL_RELATION_PTR_LST_TYPE);
+        expect(upgradedRel.getChildrenIds()).toEqual([node2.getId().get()]);
+      } else {
+        expect(upgradedRel instanceof SpinalRelationLstPtrLst).toBeTruthy();
+      }
     });
     it('should keep the context of the relation after upgrade', async () => {
       const node = new SpinalNode();
@@ -119,17 +146,26 @@ describe('SpinalRelationFactory', () => {
         SPINAL_RELATION_TYPE
       );
 
-      await expect(async () => {
-        await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel, node);
-      }).rejects.toThrow(Error);
+      if (LAYOUT === 'native') {
+        // on the native layout both are the one PtrLst relation of that name: given back unchanged, no error
+        expect(await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel, node)).toBe(rel);
+      } else {
+        await expect(async () => {
+          await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel, node);
+        }).rejects.toThrow(Error);
+      }
       const rel2 = SpinalRelationFactory.getNewRelation(
         node,
         DEFAULT_RELATION_NAME,
         SPINAL_RELATION_LST_PTR_LST_TYPE
       );
-      await expect(async () => {
-        await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel2, node);
-      }).rejects.toThrow(Error);
+      if (LAYOUT === 'native') {
+        expect(await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel2, node)).toBe(rel2);
+      } else {
+        await expect(async () => {
+          await SpinalRelationFactory.upgradeRelationToLstPtrLst(<any>rel2, node);
+        }).rejects.toThrow(Error);
+      }
     });
 
 

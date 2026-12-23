@@ -31,8 +31,11 @@ export default defineConfig({
     fileParallelism: false, // run test files one after another
     maxWorkers: 1, // single worker
     include: ['test/**/*.ts'],
-    // programs the hub tests start (test/hub)
-    exclude: [...configDefaults.exclude, 'test/hub/scripts/**'],
+    // programs the hub tests start (test/hub), and what a run starts with (test/setup)
+    exclude: [...configDefaults.exclude, 'test/hub/scripts/**', 'test/setup/**'],
+    // the layout of the nodes of the run and, when asked, a real hub that stores them: see test/setup/hub.ts
+    globalSetup: ['test/setup/hub.ts'],
+    setupFiles: ['test/setup/layout.ts'],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html'],

@@ -1,4 +1,1 @@
-/**
- * @type SpinalSetForEachFunc
- */
-export type SpinalSetForEachFunc = (value: string, index?: number) => void;
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalSetForEachFunc';

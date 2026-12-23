@@ -22,9 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-export interface EventData {
-  nodeId: string;
-  childId?: string;
-  contextId?: string;
-  childrenIds?: string[];
-}
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/EventData';

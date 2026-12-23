@@ -30,11 +30,17 @@ import {
   SpinalRelationLstPtrLst,
 } from '../../src';
 import { FileSystem, Model } from 'spinal-core-connectorjs';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { LAYOUT } from '../setup/layout';
 import { LST_PTR_LST_SIZE } from '../../src/constants';
 
 const DEFAULT_RELATION_NAME = 'relationName';
-const DEFAULT_NODE = new SpinalNode('test', 'test', new Model());
+let DEFAULT_NODE = new SpinalNode('test', 'test', new Model());
+// a fresh parent for each test: on the native layout `new SpinalRelationXxx(node, name)` gives the one relation of
+// that name of that node, so tests sharing one parent would share one relation
+beforeEach(() => {
+  DEFAULT_NODE = new SpinalNode('test', 'test', new Model());
+});
 
 describe('SpinalRelationLstPtrLst', () => {
   describe('How to use the constructor', () => {
@@ -491,9 +497,13 @@ describe('SpinalRelationLstPtrLst', () => {
 
         const children = await rel.getChildren(25, true, context);
 
+        // a SpinalRelationLstPtrLst counts the offset among the children of the context; the three other relation
+        // classes count it among all the children, then keep those of the context. A relation of a node of the hub
+        // has no type and follows the others (it answers PtrLst): the 25 last children are passed, none of them is
+        // in the context, the 100 children of the context come
         expect(children.map((child) => child.getId().get())).toEqual(
           children_in_context
-            .slice(0, 75)
+            .slice(0, LAYOUT === 'native' ? 100 : 75)
             .reverse()
             .map((child) => child.getId().get())
         );
@@ -551,7 +561,8 @@ describe('SpinalRelationLstPtrLst', () => {
           DEFAULT_RELATION_NAME
         );
 
-        expect(rel.getType()).toBe(SPINAL_RELATION_LST_PTR_LST_TYPE);
+        // on the native layout a relation has no type of its own: it answers 'PtrLst'
+        expect(rel.getType()).toBe(LAYOUT === 'native' ? 'PtrLst' : SPINAL_RELATION_LST_PTR_LST_TYPE);
       });
     });
   });
@@ -762,30 +773,45 @@ describe('SpinalRelationLstPtrLst', () => {
       });
     });
   });
-  describe('Test addChild split every LST_PTR_LST_SIZE (1.5s each test for the debounce trigger)', async () => {
-    const rel = new SpinalRelationLstPtrLst(
-      DEFAULT_NODE,
-      DEFAULT_RELATION_NAME
-    );
+  describe('Test addChild split every LST_PTR_LST_SIZE (1.5s each test for the debounce trigger)', () => {
+    // made in beforeAll, not while the file is collected: with a hub, the layout is known (and the nodes are
+    // stored) only from the beforeAll of test/setup/layout.ts
+    let rel: SpinalRelationLstPtrLst;
     const children: SpinalNode<any>[] = [];
-    for (let i = 0; i < 1000; i++) {
-      children.push(new SpinalNode(`node${i}`));
-    }
-    await Promise.all(children.map((child) => rel.addChild(child)));
+    beforeAll(async () => {
+      rel = new SpinalRelationLstPtrLst(
+        new SpinalNode('test', 'test', new Model()),
+        DEFAULT_RELATION_NAME
+      );
+      for (let i = 0; i < 1000; i++) {
+        children.push(new SpinalNode(`node${i}`));
+      }
+      await Promise.all(children.map((child) => rel.addChild(child)));
+    }, 60000);
 
     it('should add 1000 children to the relation in chunk of LST_PTR_LST_SIZE', () => {
       const childrenIds = rel.getChildrenIds();
       expect(childrenIds.length).toEqual(1000);
       expect(childrenIds).toEqual(children.map((child) => child.getId().get()));
-      for (let ptrLst of rel.children) {
-        expect(ptrLst.info.ids?.length).toBeLessThanOrEqual(LST_PTR_LST_SIZE);
+      if (LAYOUT === 'native') {
+        // on the native layout there are no chunks: one relation of type PtrLst holds the children
+        expect(rel.getType()).toBe('PtrLst');
+      } else {
+        for (let ptrLst of rel.children) {
+          expect(ptrLst.info.ids?.length).toBeLessThanOrEqual(LST_PTR_LST_SIZE);
+        }
       }
     });
-    const childrenToRemoveLastChunk = children.slice(900, 1000);
 
     it('should not restructure if the removed children is the last chunk', async () => {
+      const childrenToRemoveLastChunk = children.slice(900, 1000);
       await rel.removeChildren(childrenToRemoveLastChunk);
       await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (LAYOUT === 'native') {
+        // on the native layout there are no chunks: the children left, in order
+        expect(rel.getChildrenIds()).toEqual(children.slice(0, 900).map((child) => child.getId().get()));
+        return;
+      }
       expect(rel.children.length).toEqual(5);
       expect(rel.children[0].info.ids?.length).toBe(200);
       expect(rel.children[1].info.ids?.length).toBe(200);
@@ -799,6 +825,13 @@ describe('SpinalRelationLstPtrLst', () => {
       // remove children from 350 to 449
       await rel.removeChildren(childrenToRemove);
       await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (LAYOUT === 'native') {
+        // on the native layout there are no chunks: the children left, in order
+        expect(rel.getChildrenIds()).toEqual(
+          children.slice(0, 350).concat(children.slice(450, 900)).map((child) => child.getId().get())
+        );
+        return;
+      }
 
       expect(rel.children.length).toEqual(5);
       expect(rel.children[0].info.ids?.length).toBe(200);
@@ -812,6 +845,13 @@ describe('SpinalRelationLstPtrLst', () => {
       const childrenToRemove = children.slice(450, 600);
       await rel.removeChildren(childrenToRemove);
       await new Promise((resolve) => setTimeout(resolve, 1500));
+      if (LAYOUT === 'native') {
+        // on the native layout there are no chunks: the children left, in order
+        expect(rel.getChildrenIds()).toEqual(
+          children.slice(0, 350).concat(children.slice(600, 900)).map((child) => child.getId().get())
+        );
+        return;
+      }
       expect(rel.children.length).toEqual(4);
       expect(rel.children[0].info.ids?.length).toBe(200);
       expect(rel.children[1].info.ids?.length).toBe(200);

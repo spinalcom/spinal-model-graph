@@ -1,6 +1,1 @@
-export interface EventData {
-    nodeId: string;
-    childId?: string;
-    contextId?: string;
-    childrenIds?: string[];
-}
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/EventData';

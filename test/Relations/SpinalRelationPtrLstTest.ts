@@ -30,10 +30,15 @@ import {
   SpinalNode,
 } from '../../src';
 import { FileSystem, Model } from 'spinal-core-connectorjs';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 
 const DEFAULT_RELATION_NAME = 'relationName';
-const DEFAULT_NODE = new SpinalNode('test', 'test', new Model());
+let DEFAULT_NODE = new SpinalNode('test', 'test', new Model());
+// a fresh parent for each test: on the native layout `new SpinalRelationXxx(node, name)` gives the one relation of
+// that name of that node, so tests sharing one parent would share one relation
+beforeEach(() => {
+  DEFAULT_NODE = new SpinalNode('test', 'test', new Model());
+});
 
 describe('SpinalRelationPtrLst', () => {
   describe('How to use the constructor', () => {

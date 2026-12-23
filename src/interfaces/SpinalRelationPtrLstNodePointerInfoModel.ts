@@ -22,14 +22,5 @@
  * <http://resources.spinalcom.com/licenses.pdf>.
  */
 
-import type { Lst, Model, Str } from 'spinal-core-connectorjs';
-
-/**
- * @interface SpinalRelationPtrLstNodePointerInfoModel
- * @extends {InfoModel}
- */
-export interface SpinalRelationPtrLstNodePointerInfoModel extends Model {
-  pointedId?: Str;
-  pointedType?: Str;
-  ids: Lst<Str>;
-}
+// (this package is a thin one: the code is in spinal-core-connectorjs, entry point model-graph)
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/SpinalRelationPtrLstNodePointerInfoModel';

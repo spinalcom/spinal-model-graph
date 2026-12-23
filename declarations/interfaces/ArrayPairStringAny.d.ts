@@ -1,1 +1,1 @@
-export type ArrayPairStringAny = [string, any];
+export * from 'spinal-core-connectorjs/dist/model-graph/interfaces/ArrayPairStringAny';
